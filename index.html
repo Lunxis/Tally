@@ -280,6 +280,13 @@ footer.note { color: var(--muted); font-size: 0.8rem; }
 .payoff.bad { color: var(--bad); }
 .payform { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; }
 .payform input { flex: 1 1 8rem; width: auto; }
+.payform select.payw { flex: 1 1 9rem; min-width: 0; background: var(--bg); color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; }
+.payform input.payd { flex: 1 1 8.5rem; }
+.paylist { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.88rem; }
+.paylist .phead { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; }
+.paylist .prow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.paylist .prow:last-of-type { border-bottom: 0; }
+.paylist .pwho { min-width: 0; } .paylist .pwho small { display: block; color: var(--muted); }
 .primary.small { padding: 7px 12px; }
 .smallnote { margin: 14px 0 0; font-size: 0.8rem; color: var(--muted); }
 .hint { font-size: 0.78rem; color: var(--muted); }
@@ -704,7 +711,7 @@ h2 { font-size: 1.02rem; font-weight: 650; text-transform: none; letter-spacing:
 .iopay { display: inline-flex; gap: 8px; align-items: center; }
 .iopay input { width: 7.5rem; padding: 6px 10px; }
 .iopay select { max-width: 9rem; padding: 6px 8px; }
-#txList:not(.ledediting) .tx .edittx, #txList:not(.ledediting) .tx .deltx, #txList:not(.ledediting) .tx .editxfer, #txList:not(.ledediting) .tx .undoxfer, #txList:not(.ledediting) .tx .undoalloc, #txList:not(.ledediting) .tx .editalloc { display: none; }
+#txList:not(.ledediting) .tx .duptx, #txList:not(.ledediting) .tx .edittx, #txList:not(.ledediting) .tx .deltx, #txList:not(.ledediting) .tx .editxfer, #txList:not(.ledediting) .tx .undoxfer, #txList:not(.ledediting) .tx .undoalloc, #txList:not(.ledediting) .tx .editalloc { display: none; }
 #ledEditBtn.on { background: var(--accent); color: var(--accent-ink); }
 #rowMenu { position: fixed; z-index: 95; min-width: 160px; padding: 6px; background: var(--card, var(--bg)); color: var(--fg, var(--ink, inherit)); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 #rowMenu[hidden] { display: none; }
@@ -963,6 +970,45 @@ body.lay-minimal .wkrow { display: none; }
 .sgrow .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sgrow .sub { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; margin-top: -2px; }
 .sgrow button { padding: 3px 10px; font-size: .8rem; }
+/* hours and pay */
+.hrtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 8px; margin: 10px 0; }
+.hrtile { background: var(--field, var(--bg)); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.hrtile .k { font-size: .75rem; color: var(--muted); }
+.hrtile .v { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.hrtile .s { font-size: .78rem; color: var(--muted); }
+.hrcheck { margin: 10px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.hrcheck .big { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hrlines { margin-top: 8px; font-size: .9rem; }
+.hrlines .hl { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 12px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.hrlines .hl:last-child { border-bottom: 0; }
+.hrlines .k { color: var(--muted); flex: 1 1 11rem; min-width: 0; } .hrlines .v { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.hrclock { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; }
+.hrclock .st { flex: 1 1 10rem; min-width: 0; }
+.hrrow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.hrrow .nm { flex: 1; min-width: 0; }
+.hrrow .nm small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hrbars { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: 8px; }
+.hrbars div { flex: 1; min-width: 0; background: var(--accent); border-radius: 4px 4px 0 0; position: relative; }
+.hrbars div.cur { opacity: .55; }
+.hrjob { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.hrjob .nm { flex: 1; min-width: 0; }
+.hrtag { display: inline-block; font-size: .72rem; padding: 1px 7px; border-radius: 999px; background: var(--field, var(--bg)); color: var(--muted); margin-left: 6px; }
+.ccgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.ccrow { display: flex; align-items: center; gap: 6px; background: var(--field, var(--bg)); border-radius: 12px; padding: 6px 8px; min-width: 0; }
+.ccrow .dn { width: 3rem; font-weight: 650; flex: none; }
+.ccrow input { width: 100%; min-width: 0; text-align: center; padding: 6px 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.ccrow button { flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.ccrow .cv { flex: none; min-width: 3.6rem; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+.cctotal { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-weight: 650; }
+.cctotal .big { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+#hrPtoBox[hidden], #ccCmp .none[hidden] { display: none !important; }
+#hrLastBox, #hrTs { margin-top: 10px; }
+#hrLastBox[hidden], #hrLastForm[hidden], #hrJobF[hidden], #hrTsOut[hidden], #hrDetF[hidden], #hrTaxF[hidden] { display: none !important; }
+#hrLastBox .row2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-top: 8px; }
+#hrLastBox .row2 .field { flex: 1 1 8rem; min-width: 0; }
+#hrTsOut { width: 100%; box-sizing: border-box; margin-top: 8px; font: .8rem/1.4 ui-monospace, Menlo, monospace; }
+.hrbarl { display: flex; gap: 6px; font-size: .7rem; color: var(--muted); }
+.hrbarl span { flex: 1; text-align: center; min-width: 0; }
 </style>
 
 <canvas id="confetti" aria-hidden="true"></canvas><div id="ptr" role="status">Pull to refresh</div>
@@ -1178,6 +1224,91 @@ body.lay-minimal .wkrow { display: none; }
         </form>
         <div id="wfList"></div>
         <div id="wfOut"></div>
+        </section>
+        <section class="panel" data-pid="b-hours"><header><h2>Hours and pay</h2><span class="label" id="hrSub"></span></header>
+        <div id="hrSetup"><details id="hrDet"><summary style="cursor:pointer">Pay settings <span class="label" id="hrSum"></span></summary>
+          <div class="grid" style="margin-top:8px">
+            <div class="field"><label class="label" for="hrRate">Hourly rate (<span class="cursym">$</span>)</label><input id="hrRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="20"></div>
+            <div class="field"><label class="label" for="hrMode">Tax estimate</label><select id="hrMode"><option value="flat">Simple: one percentage</option><option value="detail">Detailed: US 2026 payroll taxes</option></select></div>
+            <div class="field" id="hrTaxF"><label class="label" for="hrTax">Taxes and deductions (%)</label><input id="hrTax" type="number" min="0" max="80" step="0.5" inputmode="decimal"></div>
+            <div class="field"><label class="label" for="hrOt">Overtime</label><select id="hrOt"><option value="1">Pay overtime</option><option value="0">No overtime</option></select></div>
+            <div class="field"><label class="label" for="hrOtAfter">Overtime after (hours a week)</label><input id="hrOtAfter" type="number" min="1" max="168" step="0.5" inputmode="decimal"></div>
+            <div class="field"><label class="label" for="hrOtMult">Overtime pays</label><select id="hrOtMult"><option value="1.25">1.25 times</option><option value="1.5">1.5 times</option><option value="2">2 times</option></select></div>
+            <div class="field"><label class="label" for="hrTyp">Usual hours a week</label><input id="hrTyp" type="number" min="0" max="168" step="0.5" inputmode="decimal"></div>
+            <div class="field"><label class="label" for="hrFreq">Paid</label><select id="hrFreq"><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option></select></div>
+            <div class="field"><label class="label" for="hrNext">Next payday</label><input id="hrNext" type="date"></div>
+          </div>
+          <div style="margin-top:10px"><div class="label">Pay raises</div><div id="hrRaiseList"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:6px"><div class="field" style="flex:1 1 8rem;min-width:0"><label class="label" for="hrRaiseDate">Starting on</label><input id="hrRaiseDate" type="date"></div><div class="field" style="flex:1 1 6rem;min-width:0"><label class="label" for="hrRaiseRate">New rate (<span class="cursym">$</span>/hr)</label><input id="hrRaiseRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="22"></div><div class="field" id="hrRaiseJobF" hidden style="flex:1 1 7rem;min-width:0"><label class="label" for="hrRaiseJob">For</label><select id="hrRaiseJob"></select></div><button class="chip" type="button" id="hrRaiseAdd">Add raise</button></div>
+            <p class="smallnote" style="margin:4px 0 0">Hours on or after that date use the new rate. Earlier hours keep the old one, so past paychecks stay right. The hourly rate above is your rate before any raise listed here.</p></div>
+          <div style="margin-top:10px"><div class="label">Time off</div>
+            <div class="grid" style="margin-top:4px"><div class="field"><label class="label" for="hrPtoOn">Track time off</label><select id="hrPtoOn"><option value="0">No</option><option value="1">Yes</option></select></div>
+              <div class="field"><label class="label" for="hrPtoEarn">You earn (hours)</label><input id="hrPtoEarn" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1"></div>
+              <div class="field"><label class="label" for="hrPtoPer">For every (hours worked)</label><input id="hrPtoPer" type="number" min="1" step="1" inputmode="decimal" placeholder="40"></div>
+              <div class="field"><label class="label" for="hrPtoBase">Balance when you start tracking (hours)</label><input id="hrPtoBase" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+              <div class="field"><label class="label" for="hrPtoFrom">Tracking starts</label><input id="hrPtoFrom" type="date"></div>
+              <div class="field"><label class="label" for="hrPtoPaid">Time off is</label><select id="hrPtoPaid"><option value="1">Paid</option><option value="0">Unpaid</option></select></div></div>
+            <p class="smallnote" style="margin:4px 0 0">Your balance is the starting balance plus what you earn on hours logged since the start date, minus time off taken. Paid time off counts toward your paycheck, but not toward overtime.</p></div>
+          <div style="margin-top:10px"><div class="label">Other jobs</div><div id="hrJobsList"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:6px"><div class="field" style="flex:2 1 8rem;min-width:0"><label class="label" for="hrJobName">Job name</label><input id="hrJobName" maxlength="24" placeholder="Weekend job" autocomplete="off"></div><div class="field" style="flex:1 1 6rem;min-width:0"><label class="label" for="hrJobRate">Rate (<span class="cursym">$</span>/hr)</label><input id="hrJobRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="18"></div><button class="chip" type="button" id="hrJobAdd">Add job</button></div>
+            <p class="smallnote" style="margin:4px 0 0">Your first rate above is the main job. Overtime is counted for each job on its own. Taxes are figured on all jobs together.</p></div>
+          <div class="grid" id="hrDetF" hidden style="margin-top:8px">
+            <div class="field"><label class="label" for="hrFil">Filing status (W-4)</label><select id="hrFil"><option value="single">Single or married filing separately</option><option value="joint">Married filing jointly</option><option value="head">Head of household</option></select></div>
+            <div class="field"><label class="label" for="hrSt">State and local income tax (%)</label><input id="hrSt" type="number" min="0" max="20" step="0.05" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label class="label" for="hr401">Pre-tax retirement, like a 401(k) (% of pay)</label><input id="hr401" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label class="label" for="hrHlth">Pre-tax health insurance (<span class="cursym">$</span> a paycheck)</label><input id="hrHlth" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label class="label" for="hrCred">W-4 credits, like children (<span class="cursym">$</span> a year)</label><input id="hrCred" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label class="label" for="hrXtra">Extra federal withholding (<span class="cursym">$</span> a paycheck)</label><input id="hrXtra" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label class="label" for="hrPost">Other after-tax deductions (<span class="cursym">$</span> a paycheck)</label><input id="hrPost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <p class="smallnote" style="grid-column:1/-1;margin:0">Uses the 2026 federal tax tables, the standard deduction, Social Security (6.2% up to $184,500 a year) and Medicare (1.45%). Your employer's real withholding can differ by a few dollars.</p>
+          </div>
+          <p class="smallnote">In Simple mode the tax figure is your own estimate of what comes out of each check. Look at an old pay stub to pick a number. Your next payday and pay schedule are shared with the Paycheck planner.</p></details></div>
+        <div class="hrclock"><span class="st" id="hrClockSt"></span><button class="primary small" type="button" id="hrClockBtn">Clock in</button></div>
+        <form id="hrForm" class="grid" novalidate>
+          <div class="field"><label class="label" for="hrDate">Date</label><input id="hrDate" type="date"></div>
+          <div class="field"><label class="label" for="hrHrs">Hours worked</label><input id="hrHrs" type="number" min="0.05" max="24" step="0.05" inputmode="decimal" placeholder="8"></div>
+          <div class="field" id="hrJobF" hidden><label class="label" for="hrJob">Job</label><select id="hrJob"></select></div>
+          <div class="field wide"><label class="label" for="hrNote">Note (optional)</label><input id="hrNote" maxlength="40" placeholder="Shift, job or project" autocomplete="off"></div>
+          <div class="full"><button class="primary small" type="submit">Add hours</button> <span class="error" id="hrErr" role="alert"></span></div>
+        </form>
+        <div id="hrOut"></div>
+        <details id="hrPtoBox" hidden style="margin-top:10px"><summary style="cursor:pointer">Time off</summary>
+          <div class="grid" style="margin-top:8px"><div class="field"><label class="label" for="hrPtoDate">Date</label><input id="hrPtoDate" type="date"></div>
+            <div class="field"><label class="label" for="hrPtoHrs">Hours taken</label><input id="hrPtoHrs" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" placeholder="8"></div>
+            <div class="field wide"><label class="label" for="hrPtoNote">Note (optional)</label><input id="hrPtoNote" maxlength="40" placeholder="Vacation or sick day" autocomplete="off"></div>
+            <div class="full"><button class="primary small" type="button" id="hrPtoAdd">Log time off</button></div></div>
+          <div id="hrPtoList"></div></details>
+        <div class="hrcheck" id="hrLastBox" hidden>
+          <div class="label" id="hrLastHd"></div>
+          <div id="hrLastTxt" style="margin-top:4px"></div>
+          <div class="row2" id="hrLastForm">
+            <div class="field"><label class="label" for="hrLastAmt">Take-home (<span class="cursym">$</span>)</label><input id="hrLastAmt" type="number" min="0" step="0.01" inputmode="decimal"></div>
+            <div class="field"><label class="label" for="hrLastAcct">Deposited to</label><select id="hrLastAcct"></select></div>
+            <button class="primary small" type="button" id="hrLastBtn">Log as income</button>
+          </div>
+          <p class="smallnote" style="margin:6px 0 0">Change the amount to match your real pay stub first if it differs.</p>
+        </div>
+        <details id="hrTry" style="margin-top:10px"><summary style="cursor:pointer">Try a different paycheck</summary>
+          <div class="field" style="margin-top:8px"><label class="label" for="hrTryH">Hours in one pay period</label><input id="hrTryH" type="number" min="0" max="800" step="0.5" inputmode="decimal" placeholder="80"></div>
+          <div id="hrTryOut"></div></details>
+        <div id="hrList"></div>
+        <details id="hrTs"><summary style="cursor:pointer">Timesheet to copy or send</summary>
+          <div class="grid" style="margin-top:8px">
+            <div class="field"><label class="label" for="hrTsRange">Dates</label><select id="hrTsRange"><option value="cur">This pay period</option><option value="last">Last pay period</option><option value="month">This month</option><option value="lmonth">Last month</option><option value="all">Everything</option></select></div>
+            <div class="field"><label class="label" for="hrTsFmt">Format</label><select id="hrTsFmt"><option value="text">Plain text</option><option value="csv">CSV for a spreadsheet</option></select></div>
+            <label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hrTsPay"> Include pay amounts</label>
+            <div class="full"><button class="chip" type="button" id="hrTsBtn">Copy timesheet</button> <span class="label" id="hrTsMsg" role="status"></span></div>
+          </div>
+          <textarea id="hrTsOut" rows="9" readonly hidden aria-label="Timesheet text"></textarea></details>
+        </section>
+        <section class="panel" data-pid="b-cash"><header><h2>Cash and coins</h2><span class="label" id="ccSub"></span></header>
+        <div class="label">Bills</div><div class="ccgrid" id="ccBills"></div>
+        <div class="label">Coins</div><div class="ccgrid" id="ccCoins"></div>
+        <div class="field" style="max-width:16rem"><label class="label" for="ccOther">Other cash, like a coin jar (<span class="cursym">$</span>)</label><input id="ccOther" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div class="cctotal" style="margin-top:10px"><span>Cash counted</span><span class="big" id="ccTotal"></span></div>
+        <div id="ccCmp" style="margin-top:10px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary small" type="button" id="ccSave">Save this count</button><button class="chip" type="button" id="ccClear">Clear counts</button></div>
+        <div id="ccHist"></div>
         </section>
 
 
@@ -1541,6 +1672,8 @@ body.lay-minimal .wkrow { display: none; }
     <form id="grpForm" hidden style="display:flex;gap:8px;margin-bottom:10px" novalidate><input id="grpIn" maxlength="20" placeholder="New group name" autocomplete="off" aria-label="New group name" style="flex:1;min-width:0"><button class="primary small" type="submit">Add group</button></form>
     <div id="notesList"></div>
     <form id="noteForm" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px" novalidate><select id="noteGrp" aria-label="Group" style="max-width:9rem"></select><input id="noteIn" maxlength="200" placeholder="Add an idea" autocomplete="off" aria-label="New idea" style="flex:1;min-width:0"><button class="primary" type="submit">Add</button></form>
+    <div id="notesTools" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="small" id="notesCopy">Copy my notes</button><button type="button" class="small" id="notesClear">Remove all notes</button></div>
+    <div id="notesOut" hidden style="margin-top:8px"><textarea id="notesBox" rows="7" readonly aria-label="Your notes as text" style="width:100%;box-sizing:border-box"></textarea><p class="smallnote" id="notesMsg"></p></div>
   </div>
   <div id="quick" role="dialog" aria-modal="true" aria-labelledby="quickTitle" hidden>
     <form id="quickForm" class="panel" novalidate>
@@ -1774,6 +1907,12 @@ body.lay-minimal .wkrow { display: none; }
     if (!st.autoX) st.autoX = [];
     if (!Array.isArray(st.challenges)) st.challenges = [];
     if (!Array.isArray(st.whatifs)) st.whatifs = [];
+    if (!Array.isArray(st.hours)) st.hours = [];
+    if (!st.hrLogged || typeof st.hrLogged !== 'object' || Array.isArray(st.hrLogged)) st.hrLogged = {};
+    if (!Array.isArray(st.pto)) st.pto = [];
+    if (!st.cash || typeof st.cash !== 'object' || Array.isArray(st.cash)) st.cash = { counts: {}, other: 0 };
+    if (!st.cash.counts) st.cash.counts = {};
+    if (!Array.isArray(st.cashLog)) st.cashLog = [];
     if (!st.payLog) st.payLog = [];
     if (!st.ious) st.ious = [];
     if (!Array.isArray(st.wait)) st.wait = [];
@@ -1962,7 +2101,7 @@ body.lay-minimal .wkrow { display: none; }
       var sub = (t.type === 'income' ? 'Income' : (ci > -1 ? '<span class="cchip" style="--cc:' + COLORS[ci % COLORS.length] + '">' + catIcon(state.cats[ci].name) + esc(state.cats[ci].name) + '</span>' : 'Uncategorized')) + (ac ? ' · ' + acctDot(ac) + esc(ac.name) : '') + (t.fx ? ' · ' + t.fx.amt + ' ' + esc(t.fx.cur) : '') + (t.by ? ' · ' + esc(t.by) : '') + (t.splitId ? ' · split' : '') + (t.tags && t.tags.length ? t.tags.map(function (g) { return '<span class="tagchip">#' + esc(g) + '</span>'; }).join('') : '');
       return '<div class="tx' + (selIds[t.id] ? ' picked' : '') + '" data-tid="' + t.id + '"><span class="d">' + ds + '</span><span class="t">' + '' + esc(t.desc || (t.type === 'income' ? 'Income' : 'Expense')) + '<small>' + sub + '</small><button class="status ' + (pend ? 'pending' : 'approved') + ' togstatus" data-id="' + t.id + '" type="button" aria-label="' + (pend ? 'Pending. Mark as approved' : 'Approved. Mark as pending') + '">' + (pend ? 'Pending' : 'Approved') + '</button></span>' +
         '<span class="a num ' + (t.type === 'income' || t.amt < 0 ? 'pos' : heatCls(t.amt)) + '">' + (t.type === 'income' || t.amt < 0 ? '+' : '−') + money.format(Math.abs(t.amt)) + '</span>' +
-        '<span class="acts">' + (t.receipt ? '<button class="linkbtn viewrcpt" data-id="' + t.id + '" type="button">Receipt</button>' : '') + '<button class="linkbtn edit edittx" data-id="' + t.id + '" type="button" aria-label="Edit entry">Edit</button>' +
+        '<span class="acts">' + (t.receipt ? '<button class="linkbtn viewrcpt" data-id="' + t.id + '" type="button">Receipt</button>' : '') + '<button class="linkbtn edit duptx" data-id="' + t.id + '" type="button" aria-label="Copy entry to today">Copy</button><button class="linkbtn edit edittx" data-id="' + t.id + '" type="button" aria-label="Edit entry">Edit</button>' +
         '<button class="linkbtn deltx" data-id="' + t.id + '" type="button" aria-label="Delete entry">Delete</button></span></div>';
   }
 
@@ -2236,6 +2375,14 @@ body.lay-minimal .wkrow { display: none; }
     var ed = e.target.closest('.edittx');
     if (ed) { editingId = ed.dataset.id; render(); var a = $('eAmt'); if (a) a.focus(); return; }
     if (e.target.closest('#eCancel')) { stopEditing(); return; }
+    var dp = e.target.closest('.duptx');
+    if (dp) {
+      var src = state.tx.filter(function (t) { return t.id === dp.dataset.id; })[0]; if (!src) return;
+      var cp = { id: uid(), date: todayStr, desc: src.desc, cat: src.cat, amt: src.amt, type: src.type, acct: src.acct, ad: 0, status: state.settings.defStatus || 'pending', at: Date.now() };
+      if (src.tags && src.tags.length) cp.tags = src.tags.slice(); if (src.by) cp.by = src.by; if (src.fx) cp.fx = JSON.parse(JSON.stringify(src.fx));
+      state.tx.push(cp); applyTx(cp); roundUp(cp); ledgerFilter = 'all'; if (view !== todayStr.slice(0, 7)) view = todayStr.slice(0, 7);
+      save(); render(); toast('Copied to today: ' + (cp.desc || (cp.type === 'income' ? 'Income' : 'Expense')) + ' ' + money.format(cp.amt) + '. Undo brings it back.'); return;
+    }
     var b = e.target.closest('.deltx'); if (!b) return;
     if (editingId === b.dataset.id) editingId = null;
     state.tx.forEach(function (t) { if (t.id === b.dataset.id) undoRound(t); if (t.id === b.dataset.id && t.ad !== undefined) reverseTx(t); if (t.id === b.dataset.id && t.receipt && assetsApi) { try { assetsApi.delete(t.receipt.id).catch(function () {}); } catch (x) {} } });
@@ -2642,12 +2789,47 @@ body.lay-minimal .wkrow { display: none; }
         '<div><label for="dp-' + d.id + '">Minimum payment a month (<span class="cursym">$</span>)</label><input class="num dpay" id="dp-' + d.id + '" data-id="' + d.id + '" type="number" min="0" step="1" value="' + d.payment + '"></div></div>'
         : '<div class="dfields ro"><div><label>Balance</label><div class="num ' + (d.balance > 0.004 ? 'neg' : 'zero') + '">' + money.format(d.balance) + '</div></div><div><label>APR</label><div class="num">' + d.apr + '%</div></div><div><label>Minimum payment a month</label><div class="num">' + money.format(d.payment) + '</div></div></div>') +
         '<div class="payoff' + (po.bad ? ' bad' : '') + '">' + po.text + '</div>' +
-        '<form class="payform" data-id="' + d.id + '" novalidate><input class="paya" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Payment amount" aria-label="Payment toward ' + esc(d.name) + '"><button class="primary small" type="submit">Log payment</button><button class="linkbtn editdebt" data-id="' + d.id + '" type="button">Edit</button><button class="linkbtn deldebt" data-id="' + d.id + '" type="button">Remove</button></form></div>';
+        '<form class="payform" data-id="' + d.id + '" novalidate><input class="paya" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount" aria-label="Payment toward ' + esc(d.name) + '"><select class="payw" aria-label="Paid with, for ' + esc(d.name) + '">' + payWithOpts(d) + '</select><input class="payd" type="date" value="' + todayStr + '" aria-label="Payment date"><button class="primary small" type="submit">Log payment</button><button class="linkbtn editdebt" data-id="' + d.id + '" type="button">Edit</button><button class="linkbtn deldebt" data-id="' + d.id + '" type="button">Remove</button></form>' + payHistHtml(d) + '</div>';
     });
     $('debts').innerHTML = h || '<div class="empty">No loans or debts tracked. Add one below.</div>';
   }
 
   function debtById(id) { return state.debts.filter(function (d) { return d.id === id; })[0]; }
+  var payOpen = {};
+  function payWithOpts(d) {
+    var sel = d.lastPay === undefined ? '' : d.lastPay;
+    return '<option value="">Cash or other</option>' + state.accounts.filter(function (a) { return a.id !== d.acct; }).map(function (a) { return '<option value="' + a.id + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('');
+  }
+  function payList(d) {
+    var out = (d.pays || []).map(function (q) { var a = q.acct ? accById(q.acct) : null; return { id: q.id, date: q.date, amt: q.amt, who: q.acct ? (a ? a.name : 'Removed account') : 'Cash or other', own: true, at: q.at || 0 }; });
+    if (d.acct) state.transfers.forEach(function (t) { if (t.to === d.acct) { var f = accById(t.from); out.push({ id: t.id, date: t.date, amt: t.amt, who: f ? f.name : 'Removed account', own: false, note: 'Transfer', at: t.at || 0 }); } });
+    out.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at; });
+    return out;
+  }
+  function payHistHtml(d) {
+    var list = payList(d); if (!list.length) return '<div class="paylist"><div class="phead"><span>Payments</span><span>None logged yet</span></div></div>';
+    var total = list.reduce(function (n, x) { return n + x.amt; }, 0), open = !!payOpen[d.id], show = open ? list : list.slice(0, 5);
+    var h = '<div class="paylist"><div class="phead"><span>Payments</span><span class="num">' + money.format(total) + ' in ' + list.length + (list.length === 1 ? ' payment' : ' payments') + '</span></div>';
+    show.forEach(function (x) {
+      var ds = new Date(x.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: x.date.slice(0, 4) === todayStr.slice(0, 4) ? undefined : 'numeric' });
+      h += '<div class="prow"><span class="pwho">' + ds + '<small>Paid with ' + esc(x.who) + (x.note ? ' · ' + x.note : '') + '</small></span><span><span class="num">' + money.format(x.amt) + '</span>' + (x.own ? ' <button type="button" class="linkbtn undopay" data-d="' + d.id + '" data-p="' + x.id + '" aria-label="Undo this payment">Undo</button>' : '') + '</span></div>';
+    });
+    if (list.length > 5) h += '<button type="button" class="linkbtn paymore" data-d="' + d.id + '">' + (open ? 'Show fewer' : 'Show all ' + list.length) + '</button>';
+    return h + '</div>';
+  }
+  $('debts').addEventListener('click', function (e) {
+    var m = e.target.closest('.paymore'); if (m) { payOpen[m.dataset.d] = !payOpen[m.dataset.d]; renderDebts(); return; }
+    var u = e.target.closest('.undopay'); if (!u) return;
+    var d = debtById(u.dataset.d); if (!d || !d.pays) return;
+    var q = d.pays.filter(function (x) { return x.id === u.dataset.p; })[0]; if (!q) return;
+    d.pays = d.pays.filter(function (x) { return x !== q; });
+    d.balance = Math.round((d.balance + (q.red || 0)) * 100) / 100; if (d.balance > d.start) d.start = d.balance;
+    var pa = d.acct ? accById(d.acct) : null; if (pa) { pa.balance = d.balance; pa.updated = todayStr; }
+    var ltx = q.tx ? state.tx.filter(function (t) { return t.id === q.tx; })[0] : null;
+    if (ltx) { reverseTx(ltx); state.tx = state.tx.filter(function (t) { return t !== ltx; }); }
+    else if (!q.tx) { var fa = q.acct ? accById(q.acct) : null; if (fa && q.ad) { fa.balance = Math.round((fa.balance - q.ad) * 100) / 100; fa.updated = todayStr; } }
+    save(); renderDebts(); toast('Payment undone. The balance is back to ' + money.format(d.balance) + '.');
+  });
 
   $('debts').addEventListener('change', function (e) {
     var el = e.target, d = debtById(el.dataset.id); if (!d) return;
@@ -2663,9 +2845,16 @@ body.lay-minimal .wkrow { display: none; }
     var d = debtById(e.target.dataset.id); if (!d) return;
     var inp = e.target.querySelector('.paya'), amt = parseFloat(inp.value);
     if (!(amt > 0)) { inp.focus(); return; }
-    var wasOwing = d.balance > 0; d.balance = Math.max(0, Math.round((d.balance - amt) * 100) / 100); if (wasOwing && d.balance === 0) setTimeout(function () { confetti('Paid off'); }, 60);
+    var sw = e.target.querySelector('.payw'), dt = e.target.querySelector('.payd'), wid = sw ? sw.value : '', pdate = dt && dt.value ? dt.value : todayStr;
+    var wasOwing = d.balance > 0, before = d.balance; d.balance = Math.max(0, Math.round((d.balance - amt) * 100) / 100); if (wasOwing && d.balance === 0) setTimeout(function () { confetti('Paid off'); }, 60);
     var pa = d.acct ? accById(d.acct) : null; if (pa) { pa.balance = d.balance; pa.updated = todayStr; }
-    save(); renderDebts();
+    var wa = wid && wid !== d.acct ? accById(wid) : null, wad = 0, dcat = '';
+    state.cats.some(function (c) { if (/debt|loan/i.test(c.name)) { dcat = c.id; return true; } return false; });
+    var ptx = { id: uid(), date: pdate, desc: 'Payment: ' + d.name, cat: dcat, amt: Math.round(amt * 100) / 100, type: 'expense', acct: wa ? wa.id : '', ad: 0, status: 'approved', at: Date.now(), tags: ['debt-payment'] };
+    state.tx.push(ptx); applyTx(ptx); wad = ptx.ad; ledgerFilter = 'all';
+    if (!d.pays) d.pays = []; d.lastPay = wa ? wa.id : '';
+    d.pays.unshift({ id: uid(), date: pdate, amt: Math.round(amt * 100) / 100, acct: wa ? wa.id : '', ad: wad, tx: ptx.id, red: Math.round((before - d.balance) * 100) / 100, at: Date.now() });
+    save(); renderDebts(); toast('Logged ' + money.format(amt) + ' to ' + d.name + (wa ? ' from ' + wa.name : '') + '. It is in the Ledger too.');
   });
   $('debts').addEventListener('click', function (e) {
     var b = e.target.closest('.deldebt'); if (!b) return;
@@ -3928,7 +4117,423 @@ body.lay-minimal .wkrow { display: none; }
   }
   function render1220() { renderPlaces(); renderSuggest(); }
 
-  function render1218() { render1220(); renderFlow(); renderFixed(); renderUtil(); renderChallenges(); renderPlan(); }
+
+  // ---- hours and pay ----
+  function hrCfg() { return Object.assign({ rate: 0, jobs: [], raises: [], ptoOn: false, ptoEarn: 0, ptoPer: 40, ptoBase: 0, ptoFrom: '', ptoPaid: true, ot: true, otAfter: 40, otMult: 1.5, tax: 15, typ: 40, mode: 'flat', fil: 'single', st: 0, k401: 0, hlth: 0, cred: 0, xtra: 0, post: 0 }, state.settings.hrs || {}); }
+  // 2026 US federal tables (IRS Rev. Proc. 2025-32) and payroll tax limits (SSA)
+  var TAX26 = {
+    single: { std: 16100, br: [[12400, 0.10], [50400, 0.12], [105700, 0.22], [201775, 0.24], [256225, 0.32], [640600, 0.35], [Infinity, 0.37]] },
+    joint: { std: 32200, br: [[24800, 0.10], [100800, 0.12], [211400, 0.22], [403550, 0.24], [512450, 0.32], [768700, 0.35], [Infinity, 0.37]] },
+    head: { std: 24150, br: [[17700, 0.10], [67450, 0.12], [105700, 0.22], [201750, 0.24], [256200, 0.32], [640600, 0.35], [Infinity, 0.37]] }
+  };
+  var SSBASE = 184500;
+  function hrPer() { var f = state.settings.payFreq; return f === 'weekly' ? 52 : f === 'monthly' ? 12 : 26; }
+  function hrFed(inc, fil) { var t = TAX26[fil] || TAX26.single, prev = 0, tax = 0; for (var i = 0; i < t.br.length; i++) { if (inc > prev) tax += (Math.min(inc, t.br[i][0]) - prev) * t.br[i][1]; prev = t.br[i][0]; } return tax; }
+  function hrFull(g) {
+    var c = hrCfg(), n = hrPer(), t = TAX26[c.fil] || TAX26.single;
+    var k = g * c.k401 / 100, hl = Math.min(+c.hlth || 0, g), fw = Math.max(0, g - k - hl);
+    var annual = Math.max(0, fw * n - t.std), fed = Math.max(0, hrFed(annual, c.fil) - (+c.cred || 0)) / n + (+c.xtra || 0);
+    var fica = Math.max(0, g - hl), ss = (fica * n > SSBASE ? SSBASE / n : fica) * 0.062, med = fica * 0.0145;
+    return { k401: k, hlth: hl, fed: fed, ss: ss, med: med, st: fw * (+c.st || 0) / 100, post: +c.post || 0 };
+  }
+  // r: result of hrCalc (gross). ref: the full-period result used to pick the tax rates.
+  function hrPay(r, ref) {
+    var c = hrCfg(), g = r.gross;
+    if (c.mode !== 'detail') { var t = g * c.tax / 100; return { gross: g, net: g - t, lines: [['Estimated taxes and deductions (' + c.tax + '%)', t]] }; }
+    var rg = ref && ref.gross > 0 ? ref.gross : g; if (!(g > 0)) return { gross: g, net: 0, lines: [] };
+    var w = hrFull(rg), sc = g / rg;
+    var lines = [['Pre-tax retirement', w.k401 * sc], ['Pre-tax health insurance', w.hlth * sc], ['Federal income tax', w.fed * sc], ['Social Security', w.ss * sc], ['Medicare', w.med * sc], ['State and local income tax', w.st * sc], ['Other deductions', w.post * sc]].filter(function (l) { return l[1] > 0.004; });
+    var tot = lines.reduce(function (a, l) { return a + l[1]; }, 0);
+    return { gross: g, net: Math.max(0, g - tot), lines: lines };
+  }
+  function hrGrossFor(hours) {
+    var c = hrCfg(), f = state.settings.payFreq, wk = f === 'weekly' ? 1 : f === 'monthly' ? 52 / 12 : 2, wh = hours / wk, reg = wh, ot = 0;
+    if (c.ot && c.otAfter > 0) { reg = Math.min(wh, c.otAfter); ot = wh - reg; }
+    var rt = hrRateFor('', todayStr); return { gross: wk * (reg * rt + ot * rt * c.otMult), hours: hours };
+  }
+  function hrJobLines(r) {
+    var js = hrJobs(); if (!js.length) return '';
+    return Object.keys(r.jobs).filter(function (k) { return r.jobs[k].hours > 0; }).map(function (k) { return hl('<span class="hrtag" style="margin:0">' + esc(hrJobName(k)) + '</span>', hrN(r.jobs[k].hours) + ' hrs · ' + money.format(r.jobs[k].gross)); }).join('');
+  }
+  function hrLinesHtml(pay) { return pay.lines.map(function (l) { return hl(l[0], '−' + money.format(l[1])); }).join(''); }
+  function hrDays(from, to) {
+    var m = {}; state.hours.forEach(function (h) { if (h.date >= from && h.date <= to) m[h.date] = (m[h.date] || 0) + h.hrs; }); return m;
+  }
+  function hrWeekStart(dateStr) {
+    var d = new Date(dateStr + 'T00:00:00'), ws = +state.settings.weekStart || 0; d.setDate(d.getDate() - ((d.getDay() - ws + 7) % 7)); return ymd(d);
+  }
+  function hrJobs() { return hrCfg().jobs || []; }
+  function hrJobName(id) { if (!id) return 'Main job'; var j = hrJobs().filter(function (x) { return x.id === id; })[0]; return j ? j.name : 'Main job'; }
+  function hrRateFor(id, date) {
+    var c = hrCfg(), base = c.rate; if (id) { var j = hrJobs().filter(function (x) { return x.id === id; })[0]; if (j) base = j.rate; else id = ''; }
+    var d = date || todayStr, best = null; (c.raises || []).forEach(function (r) { if ((r.job || '') === (id || '') && r.from <= d && (!best || r.from > best.from)) best = r; });
+    return best ? best.rate : base;
+  }
+  function hrCalc(from, to, extra) {
+    var c = hrCfg(), byJob = {};
+    state.hours.forEach(function (h) { var k = h.job || ''; if (!byJob[k]) byJob[k] = {}; byJob[k][h.date] = (byJob[k][h.date] || 0) + h.hrs; });
+    if (extra) { if (!byJob['']) byJob[''] = {}; Object.keys(extra).forEach(function (k) { byJob[''][k] = (byJob[''][k] || 0) + extra[k]; }); }
+    var reg = 0, ot = 0, gross = 0, jobs = {};
+    Object.keys(byJob).forEach(function (jk) {
+      var byDay = byJob[jk], wk = {}, r1 = 0, o1 = 0, g1 = 0;
+      Object.keys(byDay).sort().forEach(function (dt) {
+        var w = hrWeekStart(dt), prior = wk[w] || 0, h = byDay[dt], r = h, o = 0;
+        if (c.ot && c.otAfter > 0) { var room = Math.max(0, c.otAfter - prior); r = Math.min(h, room); o = h - r; }
+        wk[w] = prior + h;
+        if (dt >= from && dt <= to) { var rate = hrRateFor(jk, dt); r1 += r; o1 += o; g1 += r * rate + o * rate * c.otMult; }
+      });
+      reg += r1; ot += o1; gross += g1; jobs[jk] = { hours: r1 + o1, gross: g1 };
+    });
+    var ptoH = 0, ptoG = 0;
+    if (c.ptoOn) state.pto.forEach(function (e) { if (e.date >= from && e.date <= to) { ptoH += e.hrs; if (c.ptoPaid) ptoG += e.hrs * hrRateFor('', e.date); } });
+    gross += ptoG;
+    return { reg: reg, ot: ot, hours: reg + ot, gross: gross, net: gross * (1 - c.tax / 100), jobs: jobs, ptoH: ptoH, ptoG: ptoG };
+  }
+  function hrPeriod() {
+    var st = state.settings; if (!st.payNext) return null;
+    var nx = new Date(st.payNext + 'T00:00:00'); if (isNaN(nx)) return null;
+    var t0 = new Date(); t0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()), g = 0;
+    while (nx <= t0 && g++ < 400) nx = payStep(nx);
+    var pv = payStepBack(nx), end = new Date(nx.getFullYear(), nx.getMonth(), nx.getDate() - 1);
+    return { start: ymd(pv), end: ymd(end), pay: ymd(nx), payD: nx, today: ymd(t0) };
+  }
+  function hrFmt(dStr) { return new Date(dStr + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+  function hl(k, v) { return '<div class="hl"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
+  function hrN(n) { return (Math.round(n * 100) / 100).toString(); }
+  function renderHours() {
+    if (!$('hrOut')) return;
+    var c = hrCfg(), per = hrPeriod(), cfgOk = c.rate > 0;
+    var fq = state.settings.payFreq || 'biweekly';
+    var fv = function (id, v) { var el = $(id); if (el && document.activeElement !== el) el.value = v; };
+    fv('hrRate', c.rate || ''); fv('hrTax', c.tax); fv('hrOt', c.ot ? '1' : '0'); fv('hrOtAfter', c.otAfter); fv('hrOtMult', String(+c.otMult)); fv('hrTyp', c.typ); fv('hrFreq', fq); fv('hrNext', state.settings.payNext || '');
+    fv('hrPtoOn', c.ptoOn ? '1' : '0'); fv('hrPtoEarn', c.ptoEarn || ''); fv('hrPtoPer', c.ptoPer || ''); fv('hrPtoBase', c.ptoBase || ''); fv('hrPtoFrom', c.ptoFrom || ''); fv('hrPtoPaid', c.ptoPaid ? '1' : '0');
+    fv('hrMode', c.mode); fv('hrFil', c.fil); fv('hrSt', c.st || ''); fv('hr401', c.k401 || ''); fv('hrHlth', c.hlth || ''); fv('hrCred', c.cred || ''); fv('hrXtra', c.xtra || ''); fv('hrPost', c.post || '');
+    $('hrTaxF').hidden = c.mode === 'detail'; $('hrDetF').hidden = c.mode !== 'detail';
+    $('hrSum').textContent = cfgOk ? money.format(hrRateFor('', todayStr)) + ' an hour' : 'Start here';
+    if (!hrInit) { hrInit = true; $('hrDet').open = !cfgOk; }
+    var clk = +state.settings.hrClock || 0;
+    $('hrClockSt').textContent = clk ? 'Clocked in since ' + new Date(clk).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ' (' + hrN((Date.now() - clk) / 36e5) + ' hours so far)' : 'Not clocked in';
+    $('hrClockBtn').textContent = clk ? 'Clock out' : 'Clock in'; $('hrClockBtn').classList.toggle('primary', true);
+    if (!$('hrDate').value) $('hrDate').value = todayStr;
+    var h = '';
+    if (!cfgOk) {
+      h = '<p style="color:var(--muted)">Enter your hourly rate above to see what you have earned and what your paycheck could look like.</p>';
+      $('hrSub').textContent = '';
+    } else {
+      var td = todayStr, mk = td.slice(0, 7), yr = td.slice(0, 4);
+      var mo = hrCalc(mk + '-01', mk + '-31'), yt = hrCalc(yr + '-01-01', yr + '-12-31');
+      var wst = hrWeekStart(td), wd = new Date(wst + 'T00:00:00'); wd.setDate(wd.getDate() + 6); var wk = hrCalc(wst, ymd(wd));
+      $('hrSub').textContent = per ? 'Next payday ' + hrFmt(per.pay) : '';
+      h += '<div class="hrtiles"><div class="hrtile"><div class="k">This week</div><div class="v">' + hrN(wk.hours) + ' hrs</div><div class="s">' + money.format(wk.gross) + (wk.ot > 0 ? ' · ' + hrN(wk.ot) + ' overtime' : '') + '</div></div>' +
+        '<div class="hrtile"><div class="k">This month</div><div class="v">' + money.format(mo.gross) + '</div><div class="s">' + hrN(mo.hours) + ' hrs before taxes</div></div>' +
+        '<div class="hrtile"><div class="k">This year</div><div class="v">' + money.format(yt.gross) + '</div><div class="s">' + hrN(yt.hours) + ' hrs before taxes</div></div>' + hrPtoTile() + '</div>';
+      if (per) {
+        var cur = hrCalc(per.start, per.end);
+        // projection: usual hours over the weekdays left in the period
+        var left = 0, d0 = new Date(per.today + 'T00:00:00'), dEnd = new Date(per.end + 'T00:00:00'), todayHrs = (hrDays(per.today, per.today)[per.today] || 0);
+        var extra = {}, perDay = c.typ / 5;
+        for (var d2 = new Date(d0); d2 <= dEnd; d2.setDate(d2.getDate() + 1)) { var w2 = d2.getDay(); if (w2 === 0 || w2 === 6) continue; var k2 = ymd(d2); if (k2 === per.today && todayHrs > 0) continue; left++; extra[k2] = perDay; }
+        var proj = hrCalc(per.start, per.end, extra), canProj = left > 0 && c.typ > 0;
+        var payCur = hrPay(cur, canProj ? proj : cur), payProj = hrPay(proj, proj);
+        h += '<div class="hrcheck"><div class="label">Your paycheck on ' + hrFmt(per.pay) + ' · pay period ' + hrFmt(per.start) + ' to ' + hrFmt(per.end) + '</div>' +
+          '<div class="big">' + money.format(payCur.net) + ' <span style="font-size:.9rem;font-weight:500;color:var(--muted)">take-home so far</span></div>' +
+          '<div class="hrlines">' + hl('Hours so far', hrN(cur.hours) + (cur.ot > 0 ? ' (' + hrN(cur.ot) + ' overtime)' : '')) +
+          hl('Gross pay so far', money.format(cur.gross)) + hrJobLines(cur) + hrPtoLine(cur) + hrLinesHtml(payCur) +
+          (canProj ? hl('If you keep your usual ' + hrN(c.typ) + ' hours a week (' + left + (left === 1 ? ' workday' : ' workdays') + ' left)', '<strong>' + money.format(payProj.net) + '</strong> take-home on ' + hrN(proj.hours) + ' hrs') + hl('Gross at that pace', money.format(proj.gross)) : '') + '</div>' +
+          '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" type="button" id="hrToPlan">' + 'Use ' + money.format(canProj ? payProj.net : payCur.net) + ' in the Paycheck planner' + '</button></div></div>';
+      } else {
+        h += '<p style="color:var(--muted)">Set your next payday in Pay settings to see your paycheck estimate.</p>';
+      }
+      // last 6 weeks bars
+      var bars = [], mx = 0;
+      for (var i = 5; i >= 0; i--) { var ws = new Date(wst + 'T00:00:00'); ws.setDate(ws.getDate() - 7 * i); var we = new Date(ws); we.setDate(we.getDate() + 6); var r = hrCalc(ymd(ws), ymd(we)); bars.push({ h: r.hours, l: hrFmt(ymd(ws)), cur: i === 0 }); if (r.hours > mx) mx = r.hours; }
+      if (mx > 0) h += '<div class="label" style="margin-top:6px">Hours a week</div><div class="hrbars">' + bars.map(function (b) { return '<div class="' + (b.cur ? 'cur' : '') + '" style="height:' + Math.max(4, b.h / mx * 100).toFixed(0) + '%" title="' + b.l + ': ' + hrN(b.h) + ' hrs"></div>'; }).join('') + '</div><div class="hrbarl">' + bars.map(function (b) { return '<span>' + hrN(b.h) + '</span>'; }).join('') + '</div><div class="hrbarl">' + bars.map(function (b) { return '<span>' + b.l + '</span>'; }).join('') + '</div>';
+    }
+    $('hrOut').innerHTML = h; renderHrTry(); renderHrJobs(); renderHrLast(per); renderHrExtras();
+    var rows = state.hours.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0); });
+    var shown = hrAll ? rows : rows.slice(0, 8);
+    $('hrList').innerHTML = (rows.length ? '<div class="label" style="margin-top:10px">Logged hours</div>' : '') + shown.map(function (e) {
+      return '<div class="hrrow"><span class="nm">' + hrFmt(e.date) + (e.date.slice(0, 4) !== todayStr.slice(0, 4) ? ' ' + e.date.slice(0, 4) : '') + '<small>' + (hrJobs().length ? '<span class="hrtag" style="margin:0 6px 0 0">' + esc(hrJobName(e.job)) + '</span>' : '') + (e.note ? esc(e.note) : '&nbsp;') + '</small></span><span class="num">' + hrN(e.hrs) + ' hrs</span>' + (cfgOk ? '<span class="num" style="color:var(--muted)">' + money.format(e.hrs * hrRateFor(e.job, e.date)) + '</span>' : '') + '<button type="button" class="linkbtn" data-hrdel="' + e.id + '">Delete</button></div>';
+    }).join('') + (rows.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">' + (rows.length > 8 ? '<button type="button" class="linkbtn" id="hrMore">' + (hrAll ? 'Show fewer' : 'Show all ' + rows.length) + '</button>' : '') + '<button type="button" class="linkbtn" id="hrClear">Clear all hours</button></div>' : '');
+  }
+  var hrAll = false, hrInit = false, hrClearArm = 0, hrLastKey = '', hrLastTouched = false;
+  function hrPtoBal() {
+    var c = hrCfg(); if (!c.ptoOn) return null; var from = c.ptoFrom || '0000-00-00', worked = 0, used = 0;
+    state.hours.forEach(function (h) { if (h.date >= from && h.date <= todayStr) worked += h.hrs; });
+    state.pto.forEach(function (e) { if (e.date >= from) used += e.hrs; });
+    var accrued = c.ptoPer > 0 ? worked / c.ptoPer * c.ptoEarn : 0;
+    return { bal: (+c.ptoBase || 0) + accrued - used, accrued: accrued, used: used };
+  }
+  function hrPtoTile() {
+    var b = hrPtoBal(); if (!b) return '';
+    return '<div class="hrtile"><div class="k">Time off left</div><div class="v">' + hrN(b.bal) + ' hrs</div><div class="s">' + hrN(b.accrued) + ' earned · ' + hrN(b.used) + ' taken</div></div>';
+  }
+  function hrPtoLine(r) {
+    var c = hrCfg(); if (!c.ptoOn || !(r.ptoH > 0)) return '';
+    return hl(c.ptoPaid ? 'Paid time off (' + hrN(r.ptoH) + ' hrs)' : 'Unpaid time off (' + hrN(r.ptoH) + ' hrs)', c.ptoPaid ? money.format(r.ptoG) : '$0.00');
+  }
+  function hrDateLabel(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-US', d.slice(0, 4) === todayStr.slice(0, 4) ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function renderHrExtras() {
+    var c = hrCfg(), js = hrJobs();
+    var rs = (c.raises || []).slice().sort(function (a, b) { return a.from < b.from ? 1 : -1; });
+    $('hrRaiseList').innerHTML = rs.map(function (r) { return '<div class="hrjob"><span class="nm">From ' + hrDateLabel(r.from) + ': ' + money.format(r.rate) + ' an hour' + (r.job ? '<span class="hrtag">' + esc(hrJobName(r.job)) + '</span>' : '') + '</span><button type="button" class="linkbtn" data-raisedel="' + r.id + '">Remove</button></div>'; }).join('');
+    $('hrRaiseJobF').hidden = !js.length;
+    var sel = $('hrRaiseJob'), keep = sel.value; sel.innerHTML = '<option value="">Main job</option>' + js.map(function (j) { return '<option value="' + j.id + '">' + esc(j.name) + '</option>'; }).join(''); if (js.some(function (j) { return j.id === keep; })) sel.value = keep;
+    $('hrPtoBox').hidden = !c.ptoOn;
+    if (c.ptoOn) {
+      if (!$('hrPtoDate').value) $('hrPtoDate').value = todayStr;
+      var b = hrPtoBal(), rows = state.pto.slice().sort(function (a, b2) { return a.date < b2.date ? 1 : a.date > b2.date ? -1 : (b2.at || 0) - (a.at || 0); });
+      $('hrPtoList').innerHTML = (b ? '<p style="margin:8px 0 0">Balance: <strong>' + hrN(b.bal) + ' hrs</strong> <span style="color:var(--muted)">(' + hrN(c.ptoBase) + ' starting + ' + hrN(b.accrued) + ' earned − ' + hrN(b.used) + ' taken)</span></p>' : '') +
+        rows.slice(0, 8).map(function (e) { return '<div class="hrrow"><span class="nm">' + hrDateLabel(e.date) + '<small>' + (e.note ? esc(e.note) : '&nbsp;') + '</small></span><span class="num">' + hrN(e.hrs) + ' hrs</span><button type="button" class="linkbtn" data-ptodel="' + e.id + '">Delete</button></div>'; }).join('');
+    }
+  }
+  function renderHrJobs() {
+    var js = hrJobs(), sel = $('hrJob'); if (!sel) return;
+    $('hrJobsList').innerHTML = js.map(function (j) { return '<div class="hrjob"><span class="nm">' + esc(j.name) + ' <span class="hrtag">' + money.format(j.rate) + ' an hour</span></span><button type="button" class="linkbtn" data-jobdel="' + j.id + '">Remove</button></div>'; }).join('');
+    $('hrJobF').hidden = !js.length;
+    var keep = sel.value; sel.innerHTML = '<option value="">Main job</option>' + js.map(function (j) { return '<option value="' + j.id + '">' + esc(j.name) + '</option>'; }).join(''); if (js.some(function (j) { return j.id === keep; })) sel.value = keep;
+  }
+  function renderHrLast(per) {
+    var box = $('hrLastBox'); if (!box) return; var c = hrCfg();
+    if (!per || !(c.rate > 0) || per.start > todayStr) { box.hidden = true; return; }
+    var ps = new Date(per.start + 'T00:00:00'), pe = ymd(new Date(ps.getFullYear(), ps.getMonth(), ps.getDate() - 1)), pb = ymd(payStepBack(ps));
+    var r = hrCalc(pb, pe); if (!(r.gross > 0)) { box.hidden = true; return; }
+    var pay = hrPay(r, r), key = per.start, logged = state.hrLogged[key], tx = logged ? state.tx.filter(function (t) { return t.id === logged; })[0] : null;
+    box.hidden = false;
+    $('hrLastHd').textContent = 'Last paycheck · paid ' + hrFmt(per.start) + ' · covers ' + hrFmt(pb) + ' to ' + hrFmt(pe);
+    if (tx) {
+      var ac = tx.acct ? accById(tx.acct) : null;
+      $('hrLastTxt').textContent = 'Logged as income: ' + money.format(tx.amt) + (ac ? ' to ' + ac.name : '') + '. It is in your Ledger.'; $('hrLastForm').hidden = true; return;
+    }
+    $('hrLastForm').hidden = false;
+    $('hrLastTxt').innerHTML = hrN(r.hours) + ' hours, ' + money.format(r.gross) + ' before taxes. Estimated take-home <strong>' + money.format(pay.net) + '</strong>. Not logged yet.';
+    if (hrLastKey !== key) { hrLastKey = key; hrLastTouched = false; }
+    if (!hrLastTouched && document.activeElement !== $('hrLastAmt')) $('hrLastAmt').value = (Math.round(pay.net * 100) / 100).toFixed(2);
+    var sel = $('hrLastAcct'), keep = sel.value || state.settings.hrAcct || ''; sel.innerHTML = acctOpts(keep); sel.value = keep;
+    box._period = { key: key, start: pb, end: pe };
+  }
+  function hrRange(kind) {
+    var per = hrPeriod(), t = todayStr, mk = t.slice(0, 7);
+    if ((kind === 'cur' || kind === 'last') && per) {
+      if (kind === 'cur') return { from: per.start, to: per.end, label: 'This pay period' };
+      var ps = new Date(per.start + 'T00:00:00'); return { from: ymd(payStepBack(ps)), to: ymd(new Date(ps.getFullYear(), ps.getMonth(), ps.getDate() - 1)), label: 'Last pay period' };
+    }
+    if (kind === 'lmonth') { var lm = monthShift(mk, -1); return { from: lm + '-01', to: lm + '-31', label: monthName(lm) }; }
+    if (kind === 'all') return { from: '0000-01-01', to: '9999-12-31', label: 'All logged hours' };
+    return { from: mk + '-01', to: mk + '-31', label: monthName(mk) };
+  }
+  function hrTimesheet() {
+    var kind = $('hrTsRange').value, fmt = $('hrTsFmt').value, withPay = $('hrTsPay').checked, c = hrCfg(), rg = hrRange(kind);
+    var rows = state.hours.filter(function (e) { return e.date >= rg.from && e.date <= rg.to; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0); });
+    var multi = hrJobs().length > 0, calc = hrCalc(rg.from, rg.to), q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+    var dl = function (d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+    if (!rows.length) return '';
+    if (fmt === 'csv') {
+      var out = ['Date,' + (multi ? 'Job,' : '') + 'Hours,Note' + (withPay ? ',Rate,Pay' : '')];
+      rows.forEach(function (e) { out.push([e.date].concat(multi ? [q(hrJobName(e.job))] : []).concat([hrN(e.hrs), q(e.note || '')]).concat(withPay ? [hrN(hrRateFor(e.job, e.date)), hrN(e.hrs * hrRateFor(e.job, e.date))] : []).join(',')); });
+      return out.join('\n');
+    }
+    var lines = ['Timesheet: ' + rg.label + (kind === 'all' ? '' : ' (' + hrFmt(rg.from) + (kind === 'month' || kind === 'lmonth' ? '' : ' to ' + hrFmt(rg.to)) + ')'), ''];
+    rows.forEach(function (e) { lines.push(dl(e.date) + (multi ? ' | ' + hrJobName(e.job) : '') + ' | ' + hrN(e.hrs) + ' hrs' + (e.note ? ' | ' + e.note : '') + (withPay ? ' | ' + money.format(e.hrs * hrRateFor(e.job, e.date)) : '')); });
+    lines.push('', 'Total hours: ' + hrN(calc.hours) + (calc.ot > 0 ? ' (regular ' + hrN(calc.reg) + ', overtime ' + hrN(calc.ot) + ')' : ''));
+    if (multi) Object.keys(calc.jobs).filter(function (k) { return calc.jobs[k].hours > 0; }).forEach(function (k) { lines.push('  ' + hrJobName(k) + ': ' + hrN(calc.jobs[k].hours) + ' hrs'); });
+    if (withPay) lines.push('Gross pay: ' + money.format(calc.gross));
+    return lines.join('\n');
+  }
+  function renderHrTry() {
+    var el = $('hrTryOut'); if (!el) return; var c = hrCfg(), v = parseFloat($('hrTryH').value);
+    if (!(c.rate > 0)) { el.innerHTML = '<p style="color:var(--muted)">Enter your hourly rate in Pay settings first.</p>'; return; }
+    if (!(v > 0)) { el.innerHTML = '<p style="color:var(--muted)">Type the hours you expect in one pay period to see the take-home.</p>'; return; }
+    var g = hrGrossFor(v), pay = hrPay(g, g);
+    el.innerHTML = '<div class="hrlines">' + hl('Gross pay', money.format(g.gross)) + hrLinesHtml(pay) + hl('<strong>Take-home</strong>', '<strong>' + money.format(pay.net) + '</strong>') + '</div>';
+  }
+  (function () {
+    if (!$('hrForm')) return;
+    function setCfg(k, v) { state.settings.hrs = Object.assign(hrCfg(), state.settings.hrs || {}); state.settings.hrs[k] = v; save(); renderHours(); }
+    $('hrSetup').addEventListener('change', function (e) {
+      var id = e.target.id, v = parseFloat(e.target.value);
+      if (id === 'hrRate') setCfg('rate', v >= 0 ? Math.round(v * 100) / 100 : 0);
+      else if (id === 'hrTax') setCfg('tax', v >= 0 ? Math.min(80, v) : 0);
+      else if (id === 'hrMode') setCfg('mode', e.target.value === 'detail' ? 'detail' : 'flat');
+      else if (id === 'hrFil') setCfg('fil', e.target.value);
+      else if (id === 'hrSt') setCfg('st', v >= 0 ? Math.min(20, v) : 0);
+      else if (id === 'hr401') setCfg('k401', v >= 0 ? Math.min(100, v) : 0);
+      else if (id === 'hrHlth') setCfg('hlth', v >= 0 ? v : 0);
+      else if (id === 'hrCred') setCfg('cred', v >= 0 ? v : 0);
+      else if (id === 'hrXtra') setCfg('xtra', v >= 0 ? v : 0);
+      else if (id === 'hrPost') setCfg('post', v >= 0 ? v : 0);
+      else if (id === 'hrPtoOn') { var on = e.target.value === '1'; if (on && !hrCfg().ptoFrom) setCfg('ptoFrom', todayStr); setCfg('ptoOn', on); }
+      else if (id === 'hrPtoEarn') setCfg('ptoEarn', v >= 0 ? v : 0);
+      else if (id === 'hrPtoPer') setCfg('ptoPer', v > 0 ? v : 40);
+      else if (id === 'hrPtoBase') setCfg('ptoBase', v >= 0 ? v : 0);
+      else if (id === 'hrPtoFrom') setCfg('ptoFrom', e.target.value);
+      else if (id === 'hrPtoPaid') setCfg('ptoPaid', e.target.value === '1');
+      else if (id === 'hrOt') setCfg('ot', e.target.value === '1');
+      else if (id === 'hrOtAfter') setCfg('otAfter', v > 0 ? v : 40);
+      else if (id === 'hrOtMult') setCfg('otMult', v || 1.5);
+      else if (id === 'hrTyp') setCfg('typ', v >= 0 ? v : 0);
+      else if (id === 'hrFreq') { state.settings.payFreq = e.target.value; save(); syncSettingsUI(); renderHours(); if (typeof renderPay === 'function') renderPay(); }
+      else if (id === 'hrNext') { state.settings.payNext = e.target.value; save(); syncSettingsUI(); renderHours(); if (typeof renderPay === 'function') renderPay(); }
+    });
+    $('hrTryH').addEventListener('input', renderHrTry);
+    $('hrRaiseAdd').addEventListener('click', function () {
+      var d = $('hrRaiseDate').value, r = parseFloat($('hrRaiseRate').value);
+      if (!d || !(r > 0)) { toast('Pick the date the raise starts and enter the new rate.'); return; }
+      var c = hrCfg(); state.settings.hrs = Object.assign(c, state.settings.hrs || {});
+      state.settings.hrs.raises = (c.raises || []).concat([{ id: uid(), from: d, rate: Math.round(r * 100) / 100, job: $('hrRaiseJob').value || '' }]);
+      $('hrRaiseDate').value = ''; $('hrRaiseRate').value = ''; save(); renderHours(); toast('Raise added. Hours from ' + hrDateLabel(d) + ' use ' + money.format(r) + '.');
+    });
+    $('hrRaiseList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-raisedel]'); if (!b) return;
+      state.settings.hrs.raises = hrCfg().raises.filter(function (r) { return r.id !== b.getAttribute('data-raisedel'); }); save(); renderHours(); toast('Raise removed.');
+    });
+    $('hrPtoAdd').addEventListener('click', function () {
+      var d = $('hrPtoDate').value, h = parseFloat($('hrPtoHrs').value);
+      if (!d || !(h > 0) || h > 24) { toast('Pick a date and enter hours between 0 and 24.'); return; }
+      state.pto.push({ id: uid(), date: d, hrs: Math.round(h * 100) / 100, note: $('hrPtoNote').value.trim(), at: Date.now() });
+      $('hrPtoHrs').value = ''; $('hrPtoNote').value = ''; save(); renderHours(); toast('Logged ' + hrN(h) + ' hours of time off.');
+    });
+    $('hrPtoList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ptodel]'); if (!b) return;
+      state.pto = state.pto.filter(function (x) { return x.id !== b.getAttribute('data-ptodel'); }); save(); renderHours(); toast('Deleted. Undo brings it back.');
+    });
+    $('hrJobAdd').addEventListener('click', function () {
+      var nm = $('hrJobName').value.trim(), rt = parseFloat($('hrJobRate').value);
+      if (!nm || !(rt > 0)) { toast('Enter a job name and an hourly rate.'); return; }
+      var c = hrCfg(); state.settings.hrs = Object.assign(c, state.settings.hrs || {}); state.settings.hrs.jobs = (c.jobs || []).concat([{ id: uid(), name: nm.slice(0, 24), rate: Math.round(rt * 100) / 100 }]);
+      $('hrJobName').value = ''; $('hrJobRate').value = ''; save(); renderHours(); toast('Added ' + nm + '.');
+    });
+    $('hrJobsList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-jobdel]'); if (!b) return; var id = b.getAttribute('data-jobdel'), n = 0;
+      state.hours.forEach(function (h) { if (h.job === id) { h.job = ''; n++; } });
+      state.settings.hrs.jobs = hrJobs().filter(function (j) { return j.id !== id; }); save(); renderHours(); toast('Job removed.' + (n ? ' ' + n + ' logged ' + (n === 1 ? 'entry moved' : 'entries moved') + ' to your main job.' : ''));
+    });
+    $('hrLastAmt').addEventListener('input', function () { hrLastTouched = true; });
+    $('hrLastBtn').addEventListener('click', function () {
+      var box = $('hrLastBox'), pr = box._period, per = hrPeriod(); if (!pr || !per) return;
+      var amt = parseFloat($('hrLastAmt').value); if (!(amt > 0)) { toast('Enter the take-home amount.'); $('hrLastAmt').focus(); return; }
+      var acct = $('hrLastAcct').value, t = { id: uid(), date: pr.key, desc: 'Paycheck', cat: '', amt: Math.round(amt * 100) / 100, type: 'income', acct: acct, ad: 0, status: 'approved', at: Date.now(), tags: ['paycheck'] };
+      state.tx.push(t); applyTx(t); state.hrLogged[pr.key] = t.id; state.settings.hrAcct = acct; hrLastTouched = false;
+      if (pr.key.slice(0, 7) !== view) view = pr.key.slice(0, 7);
+      save(); render(); toast('Logged ' + money.format(t.amt) + ' as income. Undo brings it back.');
+    });
+    $('hrTsBtn').addEventListener('click', function () {
+      var t = hrTimesheet(), box = $('hrTsOut'), msg = $('hrTsMsg');
+      if (!t) { box.hidden = true; msg.textContent = 'No hours logged in those dates.'; return; }
+      box.value = t; box.hidden = false; box.rows = Math.min(14, t.split('\n').length + 1);
+      var fb = function () { box.focus(); box.select(); msg.textContent = 'Press and hold, or use Ctrl or Cmd C, to copy the selected text.'; };
+      try { navigator.clipboard.writeText(t).then(function () { msg.textContent = 'Copied.'; }, fb); } catch (e) { fb(); }
+    });
+    $('hrForm').addEventListener('submit', function (e) {
+      e.preventDefault(); var hrs = parseFloat($('hrHrs').value), date = $('hrDate').value, err = '';
+      if (!date) err = 'Pick a date.'; else if (!(hrs > 0) || hrs > 24) err = 'Enter hours between 0 and 24.';
+      $('hrErr').textContent = err; if (err) return;
+      state.hours.push({ id: uid(), date: date, hrs: Math.round(hrs * 100) / 100, note: $('hrNote').value.trim(), job: $('hrJob').value || '', at: Date.now() });
+      $('hrHrs').value = ''; $('hrNote').value = ''; save(); renderHours(); toast('Added ' + hrN(hrs) + ' hours.');
+    });
+    $('hrClockBtn').addEventListener('click', function () {
+      var clk = +state.settings.hrClock || 0;
+      if (!clk) { state.settings.hrClock = Date.now(); state.settings.hrClockJob = $('hrJob').value || ''; save(); renderHours(); toast('Clocked in.'); return; }
+      var hrs = Math.round((Date.now() - clk) / 36e5 * 100) / 100; state.settings.hrClock = 0;
+      if (hrs >= 0.01) { state.hours.push({ id: uid(), date: ymd(new Date(clk)), hrs: Math.min(24, hrs), note: 'Clocked', job: state.settings.hrClockJob || '', at: Date.now() }); toast('Clocked out. Added ' + hrN(hrs) + ' hours.'); } else toast('Clocked out. Under a minute, so nothing was added.');
+      save(); renderHours();
+    });
+    $('hrOut').addEventListener('click', function (e) {
+      if (!e.target.closest('#hrToPlan')) return;
+      var c = hrCfg(), per = hrPeriod(); if (!per) return;
+      var cur = hrCalc(per.start, per.end), dEnd = new Date(per.end + 'T00:00:00'), extra = {}, d0 = new Date(per.today + 'T00:00:00'), todayHrs = (hrDays(per.today, per.today)[per.today] || 0), nLeft = 0;
+      for (var d = new Date(d0); d <= dEnd; d.setDate(d.getDate() + 1)) { var w = d.getDay(); if (w === 0 || w === 6) continue; var k = ymd(d); if (k === per.today && todayHrs > 0) continue; extra[k] = c.typ / 5; nLeft++; }
+      var proj = nLeft > 0 && c.typ > 0 ? hrCalc(per.start, per.end, extra) : cur, amt = Math.round(hrPay(proj, proj).net * 100) / 100;
+      $('payAmt').value = amt; $('payAmt').dispatchEvent(new Event('input')); toast('Paycheck planner set to ' + money.format(amt) + '.');
+    });
+    $('hrList').addEventListener('click', function (e) {
+      if (e.target.closest('#hrMore')) { hrAll = !hrAll; renderHours(); return; }
+      if (e.target.closest('#hrClear')) {
+        var cb = e.target.closest('#hrClear');
+        if (!hrClearArm) { hrClearArm = setTimeout(function () { hrClearArm = 0; var x = $('hrClear'); if (x) x.textContent = 'Clear all hours'; }, 4000); cb.textContent = 'Tap again to clear ' + state.hours.length; return; }
+        clearTimeout(hrClearArm); hrClearArm = 0; var n = state.hours.length; state.hours = []; save(); renderHours(); toast('Cleared ' + n + ' logged ' + (n === 1 ? 'entry' : 'entries') + '. Undo brings them back.'); return;
+      }
+      var b = e.target.closest('[data-hrdel]'); if (!b) return;
+      state.hours = state.hours.filter(function (x) { return x.id !== b.getAttribute('data-hrdel'); }); save(); renderHours(); toast('Deleted. Undo brings it back.');
+    });
+    setInterval(function () { var clk = +state.settings.hrClock || 0; if (clk && !document.hidden && $('hrClockSt') && $('hrClockSt').offsetParent) $('hrClockSt').textContent = 'Clocked in since ' + new Date(clk).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ' (' + hrN((Date.now() - clk) / 36e5) + ' hours so far)'; }, 60000);
+  })();
+  // ---- cash and coins ----
+  var CC_DEN = [['b100', '$100', 10000], ['b50', '$50', 5000], ['b20', '$20', 2000], ['b10', '$10', 1000], ['b5', '$5', 500], ['b2', '$2', 200], ['b1', '$1 bill', 100], ['c100', '$1 coin', 100], ['c50', '50¢', 50], ['c25', '25¢', 25], ['c10', '10¢', 10], ['c5', '5¢', 5], ['c1', '1¢', 1]];
+  var ccAcctId = '', ccAll = false, ccBuilt = false;
+  function ccCount(k) { var n = parseInt(state.cash.counts[k], 10); return n > 0 ? n : 0; }
+  function ccTotalCents() { var t = 0; CC_DEN.forEach(function (d) { t += ccCount(d[0]) * d[2]; }); return t + Math.round((+state.cash.other || 0) * 100); }
+  function ccRow(d) {
+    return '<div class="ccrow"><span class="dn">' + d[1] + '</span><button type="button" data-ccm="' + d[0] + '" aria-label="One less ' + d[1] + '">−</button><input class="ccn" data-k="' + d[0] + '" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="How many ' + d[1] + '"><button type="button" data-ccp="' + d[0] + '" aria-label="One more ' + d[1] + '">+</button><span class="cv" id="ccv-' + d[0] + '"></span></div>';
+  }
+  function ccFmt(c) { return money.format(c / 100); }
+  function renderCash() {
+    if (!$('ccBills')) return;
+    if (!ccBuilt) { ccBuilt = true; $('ccBills').innerHTML = CC_DEN.slice(0, 7).map(ccRow).join(''); $('ccCoins').innerHTML = CC_DEN.slice(7).map(ccRow).join(''); }
+    CC_DEN.forEach(function (d) {
+      var el = document.querySelector('.ccn[data-k="' + d[0] + '"]'), n = ccCount(d[0]);
+      if (el && document.activeElement !== el) el.value = n || '';
+      var v = $('ccv-' + d[0]); if (v) v.textContent = n ? ccFmt(n * d[2]) : '';
+    });
+    if (document.activeElement !== $('ccOther')) $('ccOther').value = +state.cash.other ? state.cash.other : '';
+    ccLive();
+    var rows = state.cashLog, shown = ccAll ? rows : rows.slice(0, 5);
+    $('ccHist').innerHTML = rows.length ? '<div class="label" style="margin-top:12px">Saved counts</div>' + shown.map(function (e, i) {
+      var older = rows[rows.indexOf(e) + 1], dif = older ? e.total - older.total : null, dt = new Date(e.at);
+      return '<div class="hrrow"><span class="nm">' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' + dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '<small>' + (dif === null ? 'First count' : (dif === 0 ? 'No change' : (dif > 0 ? '+' : '−') + ccFmt(Math.abs(dif)) + ' since the one before')) + '</small></span><span class="num">' + ccFmt(e.total) + '</span><button type="button" class="linkbtn" data-ccload="' + e.id + '">Load</button><button type="button" class="linkbtn" data-ccdel="' + e.id + '">Delete</button></div>';
+    }).join('') + (rows.length > 5 ? '<button type="button" class="linkbtn" id="ccMore">' + (ccAll ? 'Show fewer' : 'Show all ' + rows.length) + '</button>' : '') : '';
+  }
+  function ccLive() {
+    var t = ccTotalCents();
+    CC_DEN.forEach(function (d) { var v = $('ccv-' + d[0]); if (v) { var n = ccCount(d[0]); v.textContent = n ? ccFmt(n * d[2]) : ''; } });
+    $('ccTotal').textContent = ccFmt(t); $('ccSub').textContent = t > 0 ? 'Counted ' + ccFmt(t) : '';
+    var accts = state.accounts.filter(function (a) { return a.type === 'Cash'; });
+    if (!accts.some(function (a) { return a.id === ccAcctId; })) ccAcctId = accts.length ? accts[0].id : '';
+    var a = accts.filter(function (x) { return x.id === ccAcctId; })[0], h = '';
+    if (!a) h = '<p style="margin:0 0 6px;color:var(--muted)">You do not have a Cash account yet.</p>' + (t > 0 ? '<button class="chip" type="button" id="ccMake">Create a Cash account with ' + ccFmt(t) + '</button>' : '<p class="smallnote" style="margin:0">Count your cash above, then create one to track it.</p>');
+    else {
+      var bal = Math.round(a.balance * 100), dif = t - bal;
+      h = (accts.length > 1 ? '<div class="field" style="max-width:14rem;margin-bottom:6px"><label class="label" for="ccAcct">Compare with</label><select id="ccAcct">' + accts.map(function (x) { return '<option value="' + x.id + '"' + (x.id === a.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></div>' : '') +
+        '<div class="hrlines">' + hl(esc(a.name) + ' account says', ccFmt(bal)) + hl('You counted', ccFmt(t)) + hl('Difference', dif === 0 ? 'Matches' : (dif > 0 ? '+' : '−') + ccFmt(Math.abs(dif))) + '</div>' +
+        (dif !== 0 ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="chip" type="button" id="ccSet">Set account to ' + ccFmt(t) + '</button><button class="chip" type="button" id="ccFix">Set it and log the difference</button></div><p class="smallnote" style="margin:6px 0 0">"Log the difference" adds a Cash adjustment to your Ledger so the change is on record.</p>' : '');
+    }
+    $('ccCmp').innerHTML = h;
+  }
+  (function () {
+    if (!$('ccBills')) return;
+    function bump(k, d) { var n = Math.max(0, ccCount(k) + d); if (n) state.cash.counts[k] = n; else delete state.cash.counts[k]; save(); renderCash(); }
+    ['ccBills', 'ccCoins'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) { var m = e.target.closest('[data-ccm]'), pl = e.target.closest('[data-ccp]'); if (m) bump(m.getAttribute('data-ccm'), -1); else if (pl) bump(pl.getAttribute('data-ccp'), 1); });
+      $(id).addEventListener('input', function (e) { var el = e.target.closest('.ccn'); if (!el) return; var n = parseInt(el.value, 10); if (n > 0) state.cash.counts[el.dataset.k] = Math.min(n, 99999); else delete state.cash.counts[el.dataset.k]; ccLive(); });
+      $(id).addEventListener('change', function (e) { if (e.target.closest('.ccn')) { save(); renderCash(); } });
+    });
+    $('ccOther').addEventListener('input', function () { var v = parseFloat(this.value); state.cash.other = v > 0 ? Math.round(v * 100) / 100 : 0; ccLive(); });
+    $('ccOther').addEventListener('change', function () { save(); renderCash(); });
+    $('ccClear').addEventListener('click', function () { if (!ccTotalCents()) { toast('Nothing to clear.'); return; } state.cash = { counts: {}, other: 0 }; save(); renderCash(); toast('Counts cleared. Undo brings them back.'); });
+    $('ccSave').addEventListener('click', function () {
+      var t = ccTotalCents(); if (!(t > 0)) { toast('Count some cash first.'); return; }
+      state.cashLog.unshift({ id: uid(), at: Date.now(), total: t, counts: JSON.parse(JSON.stringify(state.cash.counts)), other: +state.cash.other || 0 }); state.cashLog = state.cashLog.slice(0, 30);
+      save(); renderCash(); toast('Saved ' + ccFmt(t) + '.');
+    });
+    $('ccHist').addEventListener('click', function (e) {
+      if (e.target.closest('#ccMore')) { ccAll = !ccAll; renderCash(); return; }
+      var l = e.target.closest('[data-ccload]'), d = e.target.closest('[data-ccdel]');
+      if (l) { var en = state.cashLog.filter(function (x) { return x.id === l.getAttribute('data-ccload'); })[0]; if (en) { state.cash = { counts: JSON.parse(JSON.stringify(en.counts || {})), other: en.other || 0 }; save(); renderCash(); toast('Loaded that count.'); } }
+      else if (d) { state.cashLog = state.cashLog.filter(function (x) { return x.id !== d.getAttribute('data-ccdel'); }); save(); renderCash(); toast('Deleted. Undo brings it back.'); }
+    });
+    $('ccCmp').addEventListener('change', function (e) { if (e.target.id === 'ccAcct') { ccAcctId = e.target.value; ccLive(); } });
+    $('ccCmp').addEventListener('click', function (e) {
+      var t = ccTotalCents();
+      if (e.target.closest('#ccMake')) { var na = { id: uid(), name: 'Cash', type: 'Cash', balance: t / 100, updated: todayStr }; state.accounts.push(na); ccAcctId = na.id; save(); render(); toast('Created a Cash account with ' + ccFmt(t) + '.'); return; }
+      var a = accById(ccAcctId); if (!a) return; var dif = t - Math.round(a.balance * 100);
+      if (e.target.closest('#ccSet')) { a.balance = t / 100; a.updated = todayStr; save(); render(); toast(a.name + ' now matches your count.'); }
+      else if (e.target.closest('#ccFix')) {
+        if (dif !== 0) { var tx = { id: uid(), date: todayStr, desc: 'Cash adjustment', cat: '', amt: Math.abs(dif) / 100, type: dif > 0 ? 'income' : 'expense', acct: a.id, ad: 0, status: 'approved', at: Date.now(), tags: ['cash'] }; state.tx.push(tx); applyTx(tx); }
+        a.balance = t / 100; a.updated = todayStr; save(); render(); toast(a.name + ' now matches your count, and the difference is in the Ledger.');
+      }
+    });
+  })();
+  function render1218() { render1220(); renderFlow(); renderFixed(); renderUtil(); renderChallenges(); renderPlan(); renderHours(); renderCash(); }
 
   var FEATURES = [
     ['Dashboard', [
@@ -3966,6 +4571,8 @@ body.lay-minimal .wkrow { display: none; }
       ['targets', 'Category targets', 'Set an amount per category and see how much to assign each month.', ['.panel[data-pid="b-targets"]']],
       ['watch', 'Watchlists and trips', 'Follow a tag or category, or a trip with dates and a limit.', ['.panel[data-pid="b-watch"]']],
       ['util', 'Credit card use', 'Overall card usage and how much to pay down to reach 30%.', ['.panel[data-pid="b-util"]']],
+      ['cash', 'Cash and coins', 'Count your bills and coins and compare them with your Cash account.', ['.panel[data-pid="b-cash"]']],
+      ['hours', 'Hours and pay', 'Log hours worked and see what you have earned and what your next paycheck could be.', ['.panel[data-pid="b-hours"]']],
       ['plan', 'What-if planner', 'Test a raise, a rent increase or a cut and see the year ahead.', ['.panel[data-pid="b-plan"]']],
       ['chal', 'Challenges', '52-week, weekly saving and no-spend challenges.', ['.panel[data-pid="b-chal"]']],
       ['proj', 'Growth projection', 'Estimate how your investments could grow over the years.', ['.panel[data-pid="b-proj"]']],
@@ -4376,7 +4983,7 @@ body.lay-minimal .wkrow { display: none; }
     function openFold(formId) { var f = $(formId); if (f && f.hidden && f.previousElementSibling) f.previousElementSibling.click(); }
     // item: [selector, label, danger, mode]; mode 'focus' focuses the matching input instead of clicking
     var SPECS = [
-      { box: '#txList', row: '.tx', items: [['.edittx', 'Edit'], ['.editxfer', 'Edit'], ['.deltx', 'Delete', 1], ['.undoxfer', 'Undo transfer', 1], ['.editalloc', 'Edit'], ['.undoalloc', 'Undo allocation', 1]], skipSel: true },
+      { box: '#txList', row: '.tx', items: [['.duptx', 'Copy to today'], ['.edittx', 'Edit'], ['.editxfer', 'Edit'], ['.deltx', 'Delete', 1], ['.undoxfer', 'Undo transfer', 1], ['.editalloc', 'Edit'], ['.undoalloc', 'Undo allocation', 1]], skipSel: true },
       { box: '#cats', row: '.cat', items: [['.rencat', 'Rename'], ['.delcat', 'Remove', 1]] },
       { box: '#accounts', row: '.acct', items: [['.editacct', 'Edit'], ['.recacct', 'Reconcile'], ['.delacc', 'Remove', 1]] },
       { box: '#bills', row: '.billrow:not(.billedit)', items: [['.markpaid', 'Mark paid'], ['.unpay', 'Undo paid'], ['.editbill', 'Edit'], ['.delbill', 'Remove', 1]] },
@@ -4649,6 +5256,33 @@ body.lay-minimal .wkrow { display: none; }
     state.notes.unshift({ id: uid(), text: v, done: false, group: $('noteGrp').value || 'Ideas', at: Date.now() }); $('noteIn').value = ''; save(); renderNotes();
   });
   $('notesList').addEventListener('change', function (e) { var mv = e.target.closest('.notegrp'); if (mv) { state.notes.forEach(function (n) { if (n.id === mv.dataset.id) n.group = mv.value; }); save(); renderNotes(); return; } var c = e.target.closest('.notechk'); if (!c) return; state.notes.forEach(function (n) { if (n.id === c.dataset.id) n.done = c.checked; }); save(); renderNotes(); });
+  function notesText() {
+    var out = [];
+    state.noteGroups.forEach(function (g) {
+      var ns = state.notes.filter(function (n) { return n.group === g; }); if (!ns.length) return;
+      out.push(g + ':'); ns.forEach(function (n) { out.push('- ' + (n.done ? '[done] ' : '') + n.text); }); out.push('');
+    });
+    return out.join('\n').trim();
+  }
+  var clearArm = 0;
+  $('notesCopy').addEventListener('click', function () {
+    var t = notesText(), box = $('notesBox'), msg = $('notesMsg');
+    if (!t) { $('notesOut').hidden = true; toast('There are no notes to copy'); return; }
+    box.value = t; $('notesOut').hidden = false;
+    var fb = function () { box.focus(); box.select(); msg.textContent = 'Press and hold, or use Ctrl or Cmd C, to copy the selected text. Then paste it into the chat.'; };
+    try { navigator.clipboard.writeText(t).then(function () { msg.textContent = 'Copied. Paste it into the chat.'; }, fb); } catch (err) { fb(); }
+  });
+  $('notesClear').addEventListener('click', function () {
+    var b = $('notesClear');
+    if (!state.notes.length) { toast('There are no notes to remove'); return; }
+    if (!clearArm) {
+      clearArm = setTimeout(function () { clearArm = 0; b.textContent = 'Remove all notes'; }, 4000);
+      b.textContent = 'Tap again to remove ' + state.notes.length; return;
+    }
+    clearTimeout(clearArm); clearArm = 0; b.textContent = 'Remove all notes';
+    var n = state.notes.length; state.notes = []; $('notesOut').hidden = true; save(); renderNotes();
+    toast('Removed ' + n + (n === 1 ? ' note' : ' notes') + '. Undo brings them back.');
+  });
   $('notesList').addEventListener('click', function (e) { var b = e.target.closest('.notedel'); if (!b) return; state.notes = state.notes.filter(function (n) { return n.id !== b.dataset.id; }); save(); renderNotes(); });
 
 
@@ -5225,7 +5859,13 @@ body.lay-minimal .wkrow { display: none; }
       if (!q.orig) q.orig = q.amt;
       q.amt = Math.round((q.amt - pay) * 100) / 100;
       if (q.amt <= 0) { q.amt = 0; q.settled = true; }
-    } else if (b.classList.contains('iouset')) { if (q.txId && q.amt > 0 && !q.settled) iouRefund(q, q.amt); q.settled = true; } else if (b.classList.contains('iouopen')) { q.settled = false; if (q.amt <= 0) q.amt = q.orig || 0; } else if (b.classList.contains('iourm')) state.ious = state.ious.filter(function (x) { return x.id !== q.id; });
+    } else if (b.classList.contains('iouset')) { if (q.txId && q.amt > 0 && !q.settled) iouRefund(q, q.amt); q.settled = true; } else if (b.classList.contains('iouopen')) { q.settled = false; if (q.amt <= 0) q.amt = q.orig || 0; } else if (b.classList.contains('iourm')) {
+      var gone = state.tx.filter(function (t) { return t.iouId === q.id || (q.txId && t.refundOf === q.txId); });
+      gone.forEach(function (t) { reverseTx(t); });
+      state.tx = state.tx.filter(function (t) { return gone.indexOf(t) < 0; });
+      state.ious = state.ious.filter(function (x) { return x.id !== q.id; });
+      toast(gone.length ? 'Removed the IOU and ' + gone.length + (gone.length === 1 ? ' ledger entry' : ' ledger entries') + '. Undo brings them back.' : 'IOU removed. Undo brings it back.');
+    }
     save(); render();
   });
   $('dtabs').addEventListener('click', function (e) {
@@ -5450,6 +6090,8 @@ body.lay-minimal .wkrow { display: none; }
     'b-inv': ['holdings', function () { return state.holdings.length; }, function () { state.holdings = []; }],
     'b-goals': ['savings goals', function () { return state.goals.length; }, function () { state.goals = []; state.settings.roundup = ''; }],
     'b-targets': ['category targets', function () { return state.cats.filter(function (c) { return c.target; }).length; }, function () { state.cats.forEach(function (c) { delete c.target; }); }],
+    'b-cash': ['cash counts', function () { return state.cashLog.length + (ccTotalCents() > 0 ? 1 : 0); }, function () { state.cash = { counts: {}, other: 0 }; state.cashLog = []; }],
+    'b-hours': ['hours worked', function () { return state.hours.length; }, function () { state.hours = []; }],
     'b-plan': ['what-if plan', function () { return state.whatifs.length; }, function () { state.whatifs = []; }],
     'b-chal': ['challenges', function () { return state.challenges.length; }, function () { state.challenges = []; }],
     'b-watch': ['watchlists and trips', function () { return state.watch.length; }, function () { state.watch = []; }],
@@ -5954,7 +6596,7 @@ body.lay-minimal .wkrow { display: none; }
   function cMsg(t) { var m = $('acMsg'); if (m) m.textContent = t || ''; }
   function updateAccountUI() {
     if (!CLOUD || !$('setAccount')) return;
-    var on = !!cloud.auth;
+    var on = !!cloud.auth; shSync(on);
     $('acOutBox').hidden = on; $('acInBox').hidden = !on;
     $('acStatus').textContent = C_STATUS[cloud.status] || '';
     if (on) { $('acWho').textContent = cloud.auth.email || 'your account'; $('syncStatus').textContent = C_STATUS[cloud.status] || ''; }
@@ -5976,6 +6618,7 @@ body.lay-minimal .wkrow { display: none; }
       return cReq('POST', '/rest/v1/budgets?on_conflict=user_id', { user_id: id, stamp: stamp, data: state, updated_at: new Date().toISOString() }, t, { Prefer: 'resolution=merge-duplicates,return=minimal' });
     }).then(function () {
       cloud.writing = false; cPut(LINKK, id); cPut(SIGK, sig); cPut(BASEK, String(stamp));
+      if (cloud.share) shSchedule();
       if (cloud.dirty) cSchedule(300); else cSetStatus('synced');
     }, function (e) { cloud.writing = false; cSetStatus(e.status ? 'error' : 'offline'); if (e.status) cMsg(e.message); });
   }
@@ -6240,7 +6883,131 @@ body.lay-minimal .wkrow { display: none; }
     }, { passive: true });
   })();
 
-  runRecurring(); runAutoX(); setType(); syncSettingsUI(); render(); route(); setSync('local'); startSync(false); if (CLOUD && !cloud.fromHash) startCloud();
+
+  // ---- read-only share link (installed app with sign-in only) ----
+  var SHK = 'tally-share-opts';
+  function shOpts() { try { return Object.assign({ acc: false, tx: false }, JSON.parse(localStorage.getItem(SHK) || '{}')); } catch (e) { return { acc: false, tx: false }; } }
+  function shMsg(t) { var m = $('shMsg'); if (m) m.textContent = t || ''; }
+  function shLink(tok) { return location.origin + location.pathname + '#view=' + tok; }
+  function shErr(e) { return (e.status === 404 || /shares/.test(e.message || '')) ? 'Sharing is not set up yet. Run supabase-share.sql in Supabase first.' : (e.status ? e.message : 'You are offline. Try again when you are back online.'); }
+  function shSnapshot() {
+    var o = shOpts(), mk = todayStr.slice(0, 7), inc = 0, spent = 0, card = 0, byCat = {};
+    state.tx.forEach(function (t) {
+      if (t.date.slice(0, 7) !== mk) return;
+      if (t.type === 'income') inc += t.amt;
+      else { spent += t.amt; byCat[t.cat] = (byCat[t.cat] || 0) + t.amt; var pa = t.acct ? accById(t.acct) : null; if (pa && pa.type === 'Credit card') card += t.amt; }
+    });
+    var r2 = function (n) { return Math.round(n * 100) / 100; };
+    var snap = { v: 1, name: (state.settings && state.settings.appName) || 'Budget', cur: (state.settings && state.settings.currency) || 'USD', month: monthName(mk), income: r2(inc), spent: r2(spent), left: r2(inc - (spent - card)),
+      cats: state.cats.map(function (c) { return { n: c.name, s: r2(byCat[c.id] || 0), l: c.limit || 0 }; }).filter(function (c) { return c.s > 0 || c.l > 0; }), acc: null, tx: null };
+    if (o.acc) snap.acc = state.accounts.map(function (a) { return { n: a.name, t: a.type, b: r2(a.balance) }; });
+    if (o.tx) snap.tx = state.tx.filter(function (t) { return t.date.slice(0, 7) === mk; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.at || 0) - (a.at || 0); }).slice(0, 15).map(function (t) { var ci = catIndex(t.cat); return { d: t.date, n: t.desc || (t.type === 'income' ? 'Income' : 'Expense'), a: r2(t.amt), i: t.type === 'income' ? 1 : 0, c: t.type === 'income' ? '' : (ci > -1 ? state.cats[ci].name : '') }; });
+    return snap;
+  }
+  function shPush(quiet) {
+    if (!cloud.auth) return Promise.resolve();
+    var id = cloud.auth.id;
+    return cToken().then(function (t) {
+      return cReq('POST', '/rest/v1/shares?on_conflict=user_id', { user_id: id, data: shSnapshot(), updated_at: new Date().toISOString() }, t, { Prefer: 'resolution=merge-duplicates,return=representation' });
+    }).then(function (rows) {
+      var r = Array.isArray(rows) ? rows[0] : rows; if (r && r.token) cloud.share = { token: r.token, at: r.updated_at || new Date().toISOString() };
+      shUI(); if (!quiet) shMsg('The link is up to date.');
+    }, function (e) { shMsg(shErr(e)); });
+  }
+  function shSchedule() { clearTimeout(cloud.shTimer); cloud.shTimer = setTimeout(function () { shPush(true); }, 4000); }
+  function shLoad() {
+    if (!cloud.auth) return; cloud.shLoaded = true; var id = cloud.auth.id;
+    cToken().then(function (t) { return cReq('GET', '/rest/v1/shares?select=token,updated_at&user_id=eq.' + encodeURIComponent(id), null, t); }).then(function (rows) {
+      cloud.share = rows && rows[0] ? { token: rows[0].token, at: rows[0].updated_at } : null; shUI();
+    }, function (e) { cloud.share = null; shUI(); });
+  }
+  function shSync(on) { if (!on) { cloud.share = null; cloud.shLoaded = false; clearTimeout(cloud.shTimer); } shUI(); if (on && !cloud.shLoaded) shLoad(); }
+  function shUI() {
+    var sec = $('setShare'); if (!sec) return;
+    var on = !!cloud.auth; sec.hidden = !on; if (!on) return;
+    var s = cloud.share, o = shOpts();
+    $('shOff').hidden = !!s; $('shOn').hidden = !s; $('shAcc').checked = !!o.acc; $('shTx').checked = !!o.tx;
+    if (s) { $('shLink').value = shLink(s.token); var d = new Date(s.at); $('shAt').textContent = isNaN(d) ? '' : 'Last updated ' + d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  }
+  if (CLOUD && $('setReports')) {
+    var shSec = document.createElement('section'); shSec.className = 'panel'; shSec.id = 'setShare'; shSec.hidden = true;
+    shSec.innerHTML = '<header><h2>Share a view-only link</h2><span class="label">Partner or family</span></header>' +
+      '<p class="smallnote" style="margin:0 0 10px">Makes a page that shows this month: income, spent, what is left and each category. Anyone who has the link can look at it. Nobody can change anything, and it never shows your sign-in.</p>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="shAcc"> Include account balances</label>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin:4px 0 10px"><input type="checkbox" id="shTx"> Include the last 15 entries this month</label>' +
+      '<div id="shOff"><button class="chip" type="button" id="shMake">Create link</button></div>' +
+      '<div id="shOn" hidden><input id="shLink" readonly aria-label="View-only link" style="width:100%;box-sizing:border-box"><div class="label" id="shAt" style="margin:6px 0"></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" type="button" id="shCopy">Copy link</button><button class="chip" type="button" id="shNow">Update now</button><button class="chip" type="button" id="shStop">Stop sharing</button></div>' +
+      '<p class="smallnote" style="margin:8px 0 0">The page refreshes by itself shortly after you change something while this app is open. Stopping makes the old link stop working.</p></div>' +
+      '<div class="label" id="shMsg" role="status" style="margin-top:8px"></div>';
+    var anchor = $('setAccount'); if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(shSec, anchor.nextSibling); else $('setReports').parentNode.insertBefore(shSec, $('setReports'));
+    SETTING_ITEMS.push({ name: 'Share a view-only link', sub: 'Let a partner see this month', id: 'shMake', words: 'share link partner family spouse view only read only' });
+    $('shMake').addEventListener('click', function () { shMsg('Creating the link'); shPush(false); });
+    $('shNow').addEventListener('click', function () { shMsg('Updating'); shPush(false); });
+    $('shCopy').addEventListener('click', function () {
+      var l = $('shLink'), fb = function () { l.focus(); l.select(); shMsg('Press and hold, or use Ctrl or Cmd C, to copy the selected link.'); };
+      try { navigator.clipboard.writeText(l.value).then(function () { shMsg('Link copied.'); }, fb); } catch (e) { fb(); }
+    });
+    var shArm = 0;
+    $('shStop').addEventListener('click', function () {
+      var b = $('shStop');
+      if (!shArm) { shArm = setTimeout(function () { shArm = 0; b.textContent = 'Stop sharing'; }, 4000); b.textContent = 'Tap again to stop'; return; }
+      clearTimeout(shArm); shArm = 0; b.textContent = 'Stop sharing';
+      if (!cloud.auth) return; var id = cloud.auth.id;
+      cToken().then(function (t) { return cReq('DELETE', '/rest/v1/shares?user_id=eq.' + encodeURIComponent(id), null, t, { Prefer: 'return=minimal' }); }).then(function () { cloud.share = null; shUI(); shMsg('Sharing stopped. The old link no longer works.'); }, function (e) { shMsg(shErr(e)); });
+    });
+    ['shAcc', 'shTx'].forEach(function (k) {
+      $(k).addEventListener('change', function () {
+        try { localStorage.setItem(SHK, JSON.stringify({ acc: $('shAcc').checked, tx: $('shTx').checked })); } catch (e) {}
+        if (cloud.share) shSchedule();
+      });
+    });
+  }
+  function shView(tok) {
+    var d = document.createElement('div'); d.id = 'shareView'; d.setAttribute('role', 'main');
+    d.style.cssText = 'position:fixed;inset:0;z-index:1000;overflow:auto;background:var(--bg);color:var(--ink);font-family:var(--font-body);padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))';
+    d.innerHTML = '<div style="max-width:640px;margin:0 auto"><div id="svBody"><p class="label">Loading the shared budget</p></div></div>';
+    document.body.appendChild(d);
+    var body = d.querySelector('#svBody');
+    cReq('POST', '/rest/v1/rpc/get_share', { t: tok }).then(function (j) {
+      if (!j || !j.data) throw new Error('none'); svRender(body, j.data, j.updated_at);
+    }).catch(function () {
+      body.innerHTML = '<h1 style="font-size:1.3rem;margin:0 0 8px">This link is not active</h1><p style="color:var(--muted)">The owner may have stopped sharing, or the link was copied wrongly. Ask them for a new one.</p>';
+    });
+  }
+  function svRender(el, s, at) {
+    var f = new Intl.NumberFormat('en-US', { style: 'currency', currency: /^[A-Z]{3}$/.test(s.cur || '') ? s.cur : 'USD' });
+    var card = function (l, v, c) { return '<div style="flex:1;min-width:6.5rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px"><div class="label" style="margin:0 0 4px">' + l + '</div><div class="num" style="font-size:1.25rem;font-weight:650;color:' + (c || 'var(--ink)') + '">' + f.format(v) + '</div></div>'; };
+    var h = '<h1 style="font-size:1.4rem;margin:0 0 2px">' + esc(s.name || 'Budget') + '</h1><p style="margin:0 0 14px;color:var(--muted)">View only · ' + esc(s.month || '') + (at && !isNaN(new Date(at)) ? ' · updated ' + esc(new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : '') + '</p>';
+    h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">' + card('Income', +s.income || 0) + card('Spent', +s.spent || 0) + card('Left', +s.left || 0, (+s.left || 0) < 0 ? 'var(--bad)' : 'var(--good)') + '</div>';
+    if (s.cats && s.cats.length) {
+      h += '<h2 style="font-size:1rem;margin:0 0 8px">Categories</h2>';
+      s.cats.forEach(function (c) {
+        var sp = +c.s || 0, lim = +c.l || 0, pct = lim > 0 ? Math.min(100, sp / lim * 100) : (sp > 0 ? 100 : 0), over = lim > 0 && sp > lim;
+        h += '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(c.n) + '</span><span class="num" style="color:' + (over ? 'var(--bad)' : 'var(--ink)') + '">' + f.format(sp) + (lim > 0 ? ' <span style="color:var(--muted)">of ' + f.format(lim) + '</span>' : '') + '</span></div><div style="height:8px;background:var(--track);border-radius:6px;margin-top:5px;overflow:hidden"><div style="height:100%;width:' + pct.toFixed(1) + '%;background:' + (over ? 'var(--bad)' : 'var(--accent)') + '"></div></div></div>';
+      });
+    }
+    if (s.acc && s.acc.length) {
+      h += '<h2 style="font-size:1rem;margin:18px 0 8px">Accounts</h2>';
+      s.acc.forEach(function (a) { h += '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>' + esc(a.n) + ' <span style="color:var(--muted)">' + esc(a.t || '') + '</span></span><span class="num">' + f.format(+a.b || 0) + '</span></div>'; });
+    }
+    if (s.tx && s.tx.length) {
+      h += '<h2 style="font-size:1rem;margin:18px 0 8px">Recent entries</h2>';
+      s.tx.forEach(function (t) { h += '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>' + esc(t.n) + '<br><span style="color:var(--muted);font-size:.85em">' + esc(t.d) + (t.c ? ' · ' + esc(t.c) : '') + '</span></span><span class="num" style="color:' + (t.i ? 'var(--good)' : 'var(--ink)') + '">' + (t.i ? '+' : '−') + f.format(Math.abs(+t.a || 0)) + '</span></div>'; });
+    }
+    h += '<p style="margin:22px 0 0;color:var(--muted);font-size:.9em">This page is a snapshot. Nothing here can be changed. <a href="' + esc(location.pathname) + '" style="color:var(--accent)">Open the app</a></p>';
+    el.innerHTML = h;
+  }
+  var shareTok = CLOUD ? (/^#view=([A-Za-z0-9]{20,100})$/.exec(location.hash) || [])[1] : null;
+  if (shareTok) shView(shareTok);
+
+  function addLink() {
+    var h = location.hash; if (h !== '#add' && h !== '#add-income') return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    openQuick(); if (h === '#add-income') { $('qType').value = 'income'; $('qType').dispatchEvent(new Event('change')); }
+  }
+  window.addEventListener('hashchange', addLink);
+  runRecurring(); runAutoX(); setType(); syncSettingsUI(); render(); addLink(); route(); setSync('local'); startSync(false); if (CLOUD && !shareTok && !cloud.fromHash) startCloud();
 })();
 </script>
 <script>
