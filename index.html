@@ -418,6 +418,12 @@ body.arranging .rowdrag { opacity: .55; outline-style: solid; }
 @media (max-width: 640px) { #notesFab { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); } #notesPop { bottom: calc(208px + env(safe-area-inset-bottom, 0px)); } }
 #noteTabs .chip { cursor: pointer; }
 #grpForm[hidden] { display: none; }
+.cgrp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.cgrp .cgtog { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--fg, inherit); cursor: pointer; text-align: left; }
+.cgrp .cgtog b { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.cgrp .cgsum { margin-left: auto; font-size: 0.82rem; color: var(--muted); }
+.cgrp .cgname { width: 9rem; max-width: 100%; }
+.cgsel { font: inherit; font-size: 0.78rem; max-width: 8rem; margin-right: 6px; }
 .ngroup { margin: 12px 0 2px; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .notegrp { margin-top: 4px; font-size: 0.78rem; padding: 2px 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--muted); display: block; }
 .noterow { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -1184,6 +1190,7 @@ body.lay-minimal .wkrow { display: none; }
         <div class="sgbox" id="sgBox" hidden></div>
         <div class="alloc-top"><div><div class="label">Left to allocate</div><div class="v num" id="allocLeft"></div></div><div class="alloc-sub" id="allocSub"></div></div>
         <div id="cats"></div>
+        <form id="cgForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" novalidate><input id="cgIn" maxlength="20" placeholder="New group (Bills, Fun, Savings)" autocomplete="off" aria-label="New group name" style="flex:1;min-width:9rem"><button class="chip" type="submit">+ Group</button><button class="chip" type="button" id="cgSheet" hidden>Use my sheet's groups</button></form>
         <form id="catForm" class="grid" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)" novalidate>
           <div class="field"><label class="label" for="cName">New category</label><input id="cName" placeholder="Pets" maxlength="28" autocomplete="off"></div>
           <div class="field"><label class="label" for="cLimit">Monthly limit (<span class="cursym">$</span>)</label><input id="cLimit" type="number" min="0" step="1" inputmode="decimal" placeholder="60"></div>
@@ -1977,6 +1984,8 @@ body.lay-minimal .wkrow { display: none; }
   }
   function normState(st) {
     if (!st.allocs) st.allocs = [];
+    if (!Array.isArray(st.catGroups)) st.catGroups = [];
+    if (!st.catShut || typeof st.catShut !== 'object') st.catShut = {};
     function cid(name) { var c = st.cats.filter(function (x) { return x.name === name; })[0]; return c ? c.id : ''; }
     if (!st.bills) st.bills = st.example ? [{ id: uid(), name: 'Rent', amt: 1450, day: 1, cat: cid('Rent') }, { id: uid(), name: 'Electric and gas', amt: 132.8, day: 5, cat: cid('Utilities') }, { id: uid(), name: 'Streaming', amt: 11.99, day: 6, cat: cid('Subscriptions') }, { id: uid(), name: 'Car loan payment', amt: 340, day: 20, cat: '' }] : [];
     if (!st.autoX) st.autoX = [];
@@ -2229,7 +2238,7 @@ body.lay-minimal .wkrow { display: none; }
       : money0.format(allocated) + ' put into categories. Log income to see what is left.';
 
     // categories
-    var h = '', carry = computeCarry(view); lastByCat = byCat; effLim = {};
+    var h = '', rowsH = [], carry = computeCarry(view); lastByCat = byCat; effLim = {};
     state.cats.forEach(function (c, i) {
       var cl0 = carry.lim[c.id] || 0, lim = c.limit + cl0 + moveNet(c.id, view); effLim[c.id] = lim;
       var v = byCat[c.id] || 0, pct = lim > 0 ? v / lim : (v > 0 ? 2 : 0);
@@ -2238,13 +2247,14 @@ body.lay-minimal .wkrow { display: none; }
       var used = state.tx.some(function (t) { return t.cat === c.id; });
       var al0 = allocOf(c), rem = al0 + (carry.al[c.id] || 0) - v, remCls = rem === 0 ? 'zero' : (rem < 0 ? 'neg' : 'pos');
       var RR = 27, RC = 2 * Math.PI * RR, ring = '<span class="catring ' + cls + '" aria-label="' + (lim > 0 ? Math.round(pct * 100) + '% of the limit used' : 'No limit') + '"><svg viewBox="0 0 64 64" width="64" height="64"><circle class="trk" cx="32" cy="32" r="' + RR + '"/><circle class="arc" cx="32" cy="32" r="' + RR + '" stroke-dasharray="' + RC.toFixed(2) + '" stroke-dashoffset="' + (RC * (1 - Math.min(1, pct))).toFixed(2) + '"/></svg><b>' + (lim > 0 ? Math.round(pct * 100) + '%' : '&ndash;') + '</b></span>';
-      h += '<div class="cat">' + ring + '<div class="catbody"><div class="row"><span class="name"><i style="background:' + COLORS[i % COLORS.length] + '"></i>' + catIcon(c.name) + (editingCat === c.id ? catEditHtml(c) : esc(c.name)) + (cl0 > 0.004 ? ' <span class="tagchip" title="Unspent money rolled over from earlier months">+' + money0.format(cl0) + ' carried</span>' : '') + '</span>' +
+      rowsH.push({ g: c.grp || '', v: v, lim: c.limit, html: '<div class="cat">' + ring + '<div class="catbody"><div class="row"><span class="name"><i style="background:' + COLORS[i % COLORS.length] + '"></i>' + catIcon(c.name) + (editingCat === c.id ? catEditHtml(c) : esc(c.name)) + (cl0 > 0.004 ? ' <span class="tagchip" title="Unspent money rolled over from earlier months">+' + money0.format(cl0) + ' carried</span>' : '') + '</span>' +
         '<span class="amt"><span class="num">' + money.format(v) + '</span> of <span class="num limtxt">' + money.format(c.limit) + '</span><input class="num limit" data-id="' + c.id + '" type="number" min="0" step="1" value="' + c.limit + '" aria-label="Monthly limit for ' + esc(c.name) + '"></span></div>' +
         '<div class="allocrow"><span>Allocated <b class="num">' + money.format(al0) + '</b></span><span>Remaining <b class="num ' + remCls + '">' + money.format(rem) + '</b></span></div>' + wk7Html(c.id, COLORS[i % COLORS.length]) +
         '<div class="foot"><span class="pill ' + cls + '">' + status + '</span><span><span class="num">' + (lim - v >= 0 ? money.format(lim - v) + ' left' : '') + '</span> ' +
-        ('<button class="linkbtn rencat" data-id="' + c.id + '" type="button">Rename</button> <button class="linkbtn delcat" data-id="' + c.id + '" type="button"' + (used ? ' disabled title="Delete its transactions first"' : '') + '>Remove</button>') + '</span></div></div></div>';
+        (grpSel(c) + '<button class="linkbtn rencat" data-id="' + c.id + '" type="button">Rename</button> <button class="linkbtn delcat" data-id="' + c.id + '" type="button"' + (used ? ' disabled title="Delete its transactions first"' : '') + '>Remove</button>') + '</span></div></div></div>' });
     });
-    $('cats').innerHTML = h || '<div class="empty">No categories yet. Add one below.</div>';
+    h = catGroupHtml(rowsH);
+    $('cats').innerHTML = h || '<div class="empty">No categories yet. Add one below.</div>'; syncGrpTools();
 
     // ledger filters
     var lt = $('ledgerTag'), ltv = lt.value, allTags = tagList();
@@ -5626,6 +5636,75 @@ body.lay-minimal .wkrow { display: none; }
 
   // ---- edit buttons (categories, goals, debts, transfers) ----
   var editingCat = null, editingGoal = null, editingDebt = null, editingXfer = null;
+  function grpSel(c) {
+    if (!state.catGroups.length) return '';
+    return '<select class="cgsel" data-id="' + c.id + '" aria-label="Group for ' + esc(c.name) + '"><option value="">No group</option>' + state.catGroups.map(function (g) { return '<option' + (c.grp === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select> ';
+  }
+  var editingGrp = null;
+  function catGroupHtml(rows) {
+    if (!state.catGroups.length) return rows.map(function (r) { return r.html; }).join('');
+    var out = '', order = state.catGroups.concat(['']);
+    order.forEach(function (g) {
+      var mine = rows.filter(function (r) { return r.g === g || (g === '' && state.catGroups.indexOf(r.g) < 0); });
+      if (!mine.length && g === '') return;
+      var sp = mine.reduce(function (a, r) { return a + r.v; }, 0), lm = mine.reduce(function (a, r) { return a + r.lim; }, 0);
+      var shut = !!state.catShut[g], ttl = g === '' ? 'No group' : esc(g);
+      var head = '<div class="cgrp"><button type="button" class="cgtog" data-g="' + esc(g) + '" aria-expanded="' + (!shut) + '">' + (shut ? '\u25B8 ' : '\u25BE ') + '<b>' + (editingGrp === g && g !== '' ? '</b><input class="cgname" maxlength="20" value="' + esc(g) + '" aria-label="Group name"><b>' : ttl) + '</b></button><span class="cgsum num">' + money0.format(sp) + ' of ' + money0.format(lm) + '</span>';
+      if (g !== '') head += editingGrp === g ? '<button type="button" class="linkbtn cgsave" data-g="' + esc(g) + '">Save</button><button type="button" class="linkbtn cgcancel">Cancel</button>' : '<button type="button" class="linkbtn cgren" data-g="' + esc(g) + '">Rename</button><button type="button" class="linkbtn cgdel" data-g="' + esc(g) + '">Remove group</button>';
+      out += head + '</div>' + (shut ? '' : mine.map(function (r) { return r.html; }).join('')) + (!mine.length && g !== '' && !shut ? '<div class="empty" style="padding:6px 0">Empty. Use a category\'s group menu to put it here.</div>' : '');
+    });
+    return out;
+  }
+  var SHEET_GROUPS = { 'Expenses': ['Food', 'Groceries', 'Gasoline', 'Everything Else', 'Fun Money', 'Mistake', 'Uber', 'Essentials'], 'Monthly Bills': ['Electric Bill', 'Rent', 'Phone'], 'Subscriptions': ['Proton', 'Uber One', 'Spotify', 'Amazon'], 'Long-term Funds': ['Savings', 'Car', 'Cash', 'Vacation'], 'Debt': ['Debt'], 'Money': ['Owed', 'Income', 'Transfer'] };
+  function sheetGroupsMatch() { var n = 0; state.cats.forEach(function (c) { Object.keys(SHEET_GROUPS).forEach(function (g) { if (SHEET_GROUPS[g].indexOf(c.name) > -1) n++; }); }); return n; }
+  function syncGrpTools() {
+    $('cgSheet').hidden = !(state.catGroups.length === 0 && sheetGroupsMatch() >= 4);
+  }
+  function addGroup(name) {
+    name = (name || '').trim(); if (!name) return;
+    if (state.catGroups.some(function (g) { return g.toLowerCase() === name.toLowerCase(); })) { toast('That group already exists.'); return; }
+    state.catGroups.push(name); save(); render();
+  }
+  $('cgForm').addEventListener('submit', function (e) { e.preventDefault(); addGroup($('cgIn').value); $('cgIn').value = ''; });
+  $('cgSheet').addEventListener('click', function () {
+    Object.keys(SHEET_GROUPS).forEach(function (g) {
+      var has = state.cats.some(function (c) { return SHEET_GROUPS[g].indexOf(c.name) > -1; });
+      if (!has) return;
+      if (state.catGroups.indexOf(g) < 0) state.catGroups.push(g);
+      state.cats.forEach(function (c) { if (SHEET_GROUPS[g].indexOf(c.name) > -1 && !c.grp) c.grp = g; });
+    });
+    save(); render(); toast('Groups applied');
+  });
+  $('cats').addEventListener('change', function (e) {
+    if (!e.target.classList.contains('cgsel')) return;
+    var i = catIndex(e.target.dataset.id); if (i < 0) return;
+    if (e.target.value) state.cats[i].grp = e.target.value; else delete state.cats[i].grp;
+    save(); render();
+  });
+  function saveGrpName(old) {
+    var inp = document.querySelector('.cgname'), nn = inp ? inp.value.trim() : '';
+    if (!nn) { if (inp) inp.focus(); return; }
+    if (nn !== old && state.catGroups.some(function (g) { return g.toLowerCase() === nn.toLowerCase(); })) { toast('That group already exists.'); return; }
+    state.catGroups[state.catGroups.indexOf(old)] = nn;
+    state.cats.forEach(function (c) { if (c.grp === old) c.grp = nn; });
+    if (state.catShut[old] !== undefined) { state.catShut[nn] = state.catShut[old]; delete state.catShut[old]; }
+    editingGrp = null; save(); render();
+  }
+  $('cats').addEventListener('click', function (e) {
+    var t = e.target.closest('.cgtog'); if (t && !e.target.closest('.cgname')) { if (editingGrp !== null) return; var g = t.dataset.g; if (state.catShut[g]) delete state.catShut[g]; else state.catShut[g] = 1; save(); render(); return; }
+    var r = e.target.closest('.cgren'); if (r) { editingGrp = r.dataset.g; render(); var i = document.querySelector('.cgname'); if (i) { i.focus(); i.select(); } return; }
+    var sv = e.target.closest('.cgsave'); if (sv) { saveGrpName(sv.dataset.g); return; }
+    if (e.target.closest('.cgcancel')) { editingGrp = null; render(); return; }
+    var d = e.target.closest('.cgdel'); if (d) {
+      var g2 = d.dataset.g; state.catGroups = state.catGroups.filter(function (x) { return x !== g2; });
+      state.cats.forEach(function (c) { if (c.grp === g2) delete c.grp; }); delete state.catShut[g2]; save(); render(); toast('Group removed. Its categories are kept.');
+    }
+  });
+  $('cats').addEventListener('keydown', function (e) {
+    if (!e.target.classList.contains('cgname')) return;
+    var cur = state.catGroups.filter(function (g) { return g === editingGrp; })[0];
+    if (e.key === 'Enter') { e.preventDefault(); saveGrpName(editingGrp); } else if (e.key === 'Escape') { editingGrp = null; render(); }
+  });
   function catEditHtml(c) { return '<input class="catnamein" data-id="' + c.id + '" maxlength="24" value="' + esc(c.name) + '" aria-label="Category name"><button type="button" class="linkbtn catsave" data-id="' + c.id + '">Save</button><button type="button" class="linkbtn catcancel">Cancel</button>'; }
   function saveCatName(id) {
     var inp = document.querySelector('.catnamein'), name = inp ? inp.value.trim() : '', i = catIndex(id);
