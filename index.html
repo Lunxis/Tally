@@ -2277,7 +2277,7 @@ body.lay-minimal .wkrow { display: none; }
     function allocOf(c) { return state.allocs.reduce(function (s, a) { return a.cat === c.id && a.date.slice(0, 7) === view ? s + a.amt : s; }, 0); }
     var allocated = state.cats.reduce(function (s, c) { return s + allocOf(c); }, 0), left2 = income - allocated;
     var EV = envState(view), atb = EV.atb, al = $('allocLeft'); al.textContent = money.format(atb); al.className = 'v num ' + (Math.abs(atb) < 0.005 ? 'zero' : (atb < 0 ? 'neg' : 'pos'));
-    $('allocSub').textContent = money0.format(EV.money) + ' in cash and savings, ' + money0.format(EV.held) + ' already in categories' + (atb < 0 ? ' (over by ' + money0.format(-atb) + ')' : '') + '.';
+    $('allocSub').textContent = money0.format(EV.money) + ' in cash and savings, ' + money0.format(EV.held) + ' already in categories' + (EV.over > 0.004 ? ' (over by ' + money0.format(EV.over) + ')' : '') + '.';
 
     // categories
     var h = '', rowsH = [], carry = computeCarry(view); lastByCat = byCat; effLim = {};
@@ -5693,10 +5693,10 @@ body.lay-minimal .wkrow { display: none; }
   // ---- edit buttons (categories, goals, debts, transfers) ----
   var editingCat = null, editingGoal = null, editingDebt = null, editingXfer = null;
   // ---- envelope table (like the Aspire budget sheet) ----
-  // cash and savings you can budget: every balance, positive or negative, but no cards, loans or investments
-  function cashTotal() {
+  // cash and savings: every balance, positive or negative, but no cards, loans or investments. posOnly: only the positive ones (Available to budget)
+  function cashTotal(posOnly) {
     var debtAcct = {}, t = 0; state.debts.forEach(function (d) { if (d.acct) debtAcct[d.acct] = 1; });
-    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment') return; t += a.balance; });
+    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment' || (posOnly && !(a.balance > 0))) return; t += a.balance; });
     return Math.round(t * 100) / 100;
   }
   function envFrom() { return state.settings.envFrom || todayStr.slice(0, 7); }
@@ -5712,7 +5712,8 @@ body.lay-minimal .wkrow { display: none; }
     cash = cashTotal();
     var held = 0; state.cats.forEach(function (c) { held += cum[c.id]; });
     var money = Math.round(cash * 100) / 100;
-    return { cum: cum, bud: bud, act: act, money: money, held: Math.round(held * 100) / 100, atb: Math.round((money - held) * 100) / 100, noCat: noCat, noAcct: noAcct };
+    var pos = cashTotal(true);
+    return { cum: cum, bud: bud, act: act, money: money, pos: pos, held: Math.round(held * 100) / 100, atb: pos, over: Math.round((Math.max(0, held) - pos) * 100) / 100, noCat: noCat, noAcct: noAcct };
   }
   function ev(v) { return '<span class="' + (v < -0.004 ? 'neg' : (v > 0.004 ? 'pos' : '')) + '">' + money.format(v) + '</span>'; }
   function renderCatTable() {
@@ -5722,7 +5723,7 @@ body.lay-minimal .wkrow { display: none; }
     var E = envState(view), h = '', neg = 0, tg = 0;
     state.cats.forEach(function (c) { if (E.cum[c.id] < -0.004) neg++; });
     var issues = [];
-    if (E.atb < -0.004) issues.push('Your categories hold ' + money.format(-E.atb) + ' more than your accounts do.');
+    if (E.over > 0.004) issues.push('Your categories hold ' + money.format(E.over) + ' more than the positive balances in your accounts.');
     if (neg) issues.push(neg + (neg === 1 ? ' category is' : ' categories are') + ' overspent.');
     if (E.noCat) issues.push(E.noCat + (E.noCat === 1 ? ' expense has' : ' expenses have') + ' no category.');
     if (E.noAcct) issues.push(E.noAcct + (E.noAcct === 1 ? ' entry has' : ' entries have') + ' no account.');
