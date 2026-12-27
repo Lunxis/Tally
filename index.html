@@ -2420,7 +2420,7 @@ body.lay-minimal .wkrow { display: none; }
     if (date.slice(0, 7) !== view) view = date.slice(0, 7);
     $('tAmt').value = ''; $('tDesc').value = ''; $('tTags').value = ''; $('tDeduct').checked = false; $('tReimb').checked = false; $('tReimbWho').value = ''; $('tReimbWho').hidden = true; $('tShare').checked = false; $('tShareWho').value = ''; $('tShareWho').hidden = true; $('tFxAmt').value = ''; $('tFxCur').value = ''; $('tFxRate').value = ''; $('fxWrap').open = false;
     save(); render(); $('tAmt').focus();
-    if (type === 'income' && !nt.adj && !state.settings.noAskAlloc && state.cats.length) openAlloc(nt.amt, nt.date, true);
+    if (type === 'income' && !nt.adj && !state.settings.noAskAlloc && state.cats.length) openAlloc(nt.amt, nt.date, true, nt.id);
   });
 
   $('catForm').addEventListener('submit', function (e) {
@@ -2455,6 +2455,17 @@ body.lay-minimal .wkrow { display: none; }
     if (t.status === 'pending') return;
     var a = t.acct ? accById(t.acct) : null;
     if (a) t.ad = applyDelta(a, txDelta(a, t.type, t.amt));
+  }
+  // when an entry is deleted: give back a debt payment and remove allocations made from a paycheck
+  function dropLinked(t) {
+    state.debts.forEach(function (d) {
+      if (!d.pays) return;
+      var q = d.pays.filter(function (x) { return x.tx === t.id; })[0]; if (!q) return;
+      d.pays = d.pays.filter(function (x) { return x !== q; });
+      d.balance = Math.round((d.balance + (q.red || 0)) * 100) / 100; if (d.balance > d.start) d.start = d.balance;
+      var pa = d.acct ? accById(d.acct) : null; if (pa) { pa.balance = d.balance; pa.updated = todayStr; }
+    });
+    state.allocs = state.allocs.filter(function (a) { return a.src !== t.id; });
   }
   function reverseTx(t) {
     var a = t.acct ? accById(t.acct) : null;
@@ -2494,7 +2505,7 @@ body.lay-minimal .wkrow { display: none; }
     }
     var b = e.target.closest('.deltx'); if (!b) return;
     if (editingId === b.dataset.id) editingId = null;
-    state.tx.forEach(function (t) { if (t.id === b.dataset.id) undoRound(t); if (t.id === b.dataset.id && t.ad !== undefined) reverseTx(t); if (t.id === b.dataset.id && t.receipt && assetsApi) { try { assetsApi.delete(t.receipt.id).catch(function () {}); } catch (x) {} } });
+    state.tx.forEach(function (t) { if (t.id === b.dataset.id) { undoRound(t); dropLinked(t); } if (t.id === b.dataset.id && t.ad !== undefined) reverseTx(t); if (t.id === b.dataset.id && t.receipt && assetsApi) { try { assetsApi.delete(t.receipt.id).catch(function () {}); } catch (x) {} } });
     state.tx = state.tx.filter(function (t) { return t.id !== b.dataset.id; }); save(); render();
   });
   $('txList').addEventListener('change', function (e) {
@@ -2940,7 +2951,7 @@ body.lay-minimal .wkrow { display: none; }
     var ltx = q.tx ? state.tx.filter(function (t) { return t.id === q.tx; })[0] : null;
     if (ltx) { reverseTx(ltx); state.tx = state.tx.filter(function (t) { return t !== ltx; }); }
     else if (!q.tx) { var fa = q.acct ? accById(q.acct) : null; if (fa && q.ad) { fa.balance = Math.round((fa.balance - q.ad) * 100) / 100; fa.updated = todayStr; } }
-    save(); renderDebts(); toast('Payment undone. The balance is back to ' + money.format(d.balance) + '.');
+    save(); render(); toast('Payment undone. The balance is back to ' + money.format(d.balance) + '.');
   });
 
   $('debts').addEventListener('change', function (e) {
@@ -2966,7 +2977,7 @@ body.lay-minimal .wkrow { display: none; }
     state.tx.push(ptx); applyTx(ptx); wad = ptx.ad; ledgerFilter = 'all';
     if (!d.pays) d.pays = []; d.lastPay = wa ? wa.id : '';
     d.pays.unshift({ id: uid(), date: pdate, amt: Math.round(amt * 100) / 100, acct: wa ? wa.id : '', ad: wad, tx: ptx.id, red: Math.round((before - d.balance) * 100) / 100, at: Date.now() });
-    save(); renderDebts(); toast('Logged ' + money.format(amt) + ' to ' + d.name + (wa ? ' from ' + wa.name : '') + '. It is in the Ledger too.');
+    save(); render(); toast('Logged ' + money.format(amt) + ' to ' + d.name + (wa ? ' from ' + wa.name : '') + '. It is in the Ledger too.');
   });
   $('debts').addEventListener('click', function (e) {
     var b = e.target.closest('.deldebt'); if (!b) return;
@@ -5378,7 +5389,7 @@ body.lay-minimal .wkrow { display: none; }
     if (id === 'beClear') { selIds = {}; render(); return; }
     if (!list.length) return;
     if (id === 'beDel') {
-      list.forEach(function (t) { undoRound(t); if (t.ad !== undefined) reverseTx(t); }); var gone = {}; list.forEach(function (t) { gone[t.id] = 1; });
+      list.forEach(function (t) { undoRound(t); dropLinked(t); if (t.ad !== undefined) reverseTx(t); }); var gone = {}; list.forEach(function (t) { gone[t.id] = 1; });
       state.tx = state.tx.filter(function (t) { return !gone[t.id]; }); finishBulk('Deleted ' + list.length + (list.length === 1 ? ' entry' : ' entries')); return;
     }
     if (id === 'beTagAdd' || id === 'beTagRm') {
@@ -5660,7 +5671,7 @@ body.lay-minimal .wkrow { display: none; }
   // ---- edit buttons (categories, goals, debts, transfers) ----
   var editingCat = null, editingGoal = null, editingDebt = null, editingXfer = null;
   // ---- allocate a paycheck ----
-  var alDate = '';
+  var alDate = '', alSrc = '';
   function alGivenIn(month, id) { return state.allocs.reduce(function (a, x) { return x.cat === id && x.date.slice(0, 7) === month ? a + x.amt : a; }, 0); }
   function alOrder() {
     var out = [], gs = state.catGroups.concat(['']);
@@ -5698,8 +5709,8 @@ body.lay-minimal .wkrow { display: none; }
     });
     alSum();
   }
-  function openAlloc(amt, date, fill) {
-    alDate = date || todayStr; $('alAmt').value = amt > 0 ? Math.round(amt * 100) / 100 : '';
+  function openAlloc(amt, date, fill, src) {
+    alDate = date || todayStr; alSrc = src || ''; $('alAmt').value = amt > 0 ? Math.round(amt * 100) / 100 : '';
     $('alAsk').checked = !!state.settings.noAskAlloc; $('alErr').textContent = '';
     alBuild(); if (fill && amt > 0) alFillLimits(); else alSum();
     $('alDlg').hidden = false; var f = document.querySelector('#alRows .alin'); if (f) f.focus();
@@ -5718,7 +5729,7 @@ body.lay-minimal .wkrow { display: none; }
     if (r.tot <= 0) { $('alErr').textContent = 'Enter an amount for at least one category.'; return; }
     document.querySelectorAll('#alRows .alin').forEach(function (i) {
       var v = Math.round((parseFloat(i.value) || 0) * 100) / 100;
-      if (v > 0) { state.allocs.push({ id: uid(), date: alDate, cat: i.dataset.id, amt: v, note: 'Paycheck', at: at + n }); n++; }
+      if (v > 0) { state.allocs.push({ id: uid(), date: alDate, cat: i.dataset.id, amt: v, note: 'Paycheck', at: at + n, src: alSrc || undefined }); n++; }
     });
     state.settings.noAskAlloc = $('alAsk').checked;
     if (alDate.slice(0, 7) !== view) view = alDate.slice(0, 7);
@@ -5727,7 +5738,7 @@ body.lay-minimal .wkrow { display: none; }
   $('catAlloc').addEventListener('click', function () {
     var inc = 0, al = 0; state.tx.forEach(function (t) { if (t.type === 'income' && t.date.slice(0, 7) === view && !t.adj) inc += t.amt; });
     state.allocs.forEach(function (a) { if (a.date.slice(0, 7) === view) al += a.amt; });
-    openAlloc(Math.max(0, inc - al), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true);
+    openAlloc(Math.max(0, inc - al), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true, '');
   });
   function grpOpts(list, fn) {
     if (!state.catGroups.length) return list.map(fn).join('');
