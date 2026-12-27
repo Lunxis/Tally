@@ -5704,9 +5704,10 @@ body.lay-minimal .wkrow { display: none; }
       if (t.type === 'expense') { if (!t.cat) noCat++; else if (cum[t.cat] !== undefined) { cum[t.cat] -= t.amt; if (k === mk) act[t.cat] -= t.amt; } }
       if (!t.acct && t.status !== 'pending') noAcct++;
     });
-    state.accounts.forEach(function (a) { if (a.type === 'Credit card') cards += a.balance; else if (a.type !== 'Investment') cash += a.balance; });
+    var debtAcct = {}; state.debts.forEach(function (d) { if (d.acct) debtAcct[d.acct] = 1; });
+    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment') return; cash += a.balance; });
     var held = 0; state.cats.forEach(function (c) { held += cum[c.id]; });
-    var money = Math.round((cash - cards) * 100) / 100;
+    var money = Math.round(cash * 100) / 100;
     return { cum: cum, bud: bud, act: act, money: money, held: Math.round(held * 100) / 100, atb: Math.round((money - held) * 100) / 100, noCat: noCat, noAcct: noAcct };
   }
   function ev(v) { return '<span class="' + (v < -0.004 ? 'neg' : (v > 0.004 ? 'pos' : '')) + '">' + money.format(v) + '</span>'; }
@@ -5721,7 +5722,7 @@ body.lay-minimal .wkrow { display: none; }
     if (neg) issues.push(neg + (neg === 1 ? ' category is' : ' categories are') + ' overspent.');
     if (E.noCat) issues.push(E.noCat + (E.noCat === 1 ? ' expense has' : ' expenses have') + ' no category.');
     if (E.noAcct) issues.push(E.noAcct + (E.noAcct === 1 ? ' entry has' : ' entries have') + ' no account.');
-    h += '<div class="ctop"><div><div class="label">Money in accounts</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
+    h += '<div class="ctop"><div><div class="label">Cash in accounts</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
     h += '<div class="ccheck ' + (issues.length ? 'bad' : 'ok') + '" role="status"><b>' + (issues.length ? 'Needs attention' : 'Everything adds up') + '</b>' + (issues.length ? '<ul>' + issues.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : ' Your accounts match what is in your categories.') + '</div>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><button type="button" class="chip" id="tbFund">Fund my targets</button><label class="smallnote" style="display:flex;gap:6px;align-items:center;margin:0">Count from <input type="month" id="tbFrom" value="' + envFrom() + '" aria-label="Count from month"></label></div>';
     var rowsOf = function (list) {
