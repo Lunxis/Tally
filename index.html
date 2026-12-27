@@ -428,6 +428,28 @@ body.arranging .rowdrag { opacity: .55; outline-style: solid; }
 @media (max-width: 640px) { #notesFab { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); } #notesPop { bottom: calc(208px + env(safe-area-inset-bottom, 0px)); } }
 #noteTabs .chip { cursor: pointer; }
 #grpForm[hidden] { display: none; }
+.ctbl-wrap { overflow-x: auto; margin-top: 8px; }
+#catTbl[hidden], #cats[hidden] { display: none !important; }
+.ctop { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 10px; margin-top: 10px; }
+.ctop > div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.ctop .v { font-size: 1.15rem; font-weight: 600; }
+.ccheck { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 0.88rem; }
+.ccheck.ok { background: var(--good-bg, transparent); }
+.ccheck.bad { background: var(--bad-bg); }
+.ccheck ul { margin: 4px 0 0 18px; padding: 0; }
+.ctbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 34rem; }
+.ctbl th, .ctbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ctbl th:first-child, .ctbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel, var(--bg)); white-space: normal; min-width: 8rem; }
+.ctbl th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.ctbl tr.cgh td { font-weight: 700; background: var(--bg); text-transform: uppercase; font-size: 0.76rem; letter-spacing: 0.05em; }
+.ctbl tr.cgh td:first-child button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 0; text-transform: inherit; letter-spacing: inherit; }
+.ctbl input { width: 5.2rem; text-align: right; font: inherit; }
+.ctbl .neg { color: var(--bad); font-weight: 600; }
+.ctbl .pos { color: var(--good, inherit); }
+.ctbl .gbar { height: 4px; border-radius: 2px; background: var(--line); margin-top: 3px; overflow: hidden; }
+.ctbl .gbar i { display: block; height: 100%; background: var(--accent, #3b82f6); }
+#mvForm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+#mvForm select, #mvForm input { font: inherit; min-width: 0; }
 .cgrp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
 .cgrp .cgtog { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--fg, inherit); cursor: pointer; text-align: left; }
 .cgrp .cgtog b { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -1196,10 +1218,11 @@ body.lay-minimal .wkrow { display: none; }
 
 
       <section class="panel" data-pid="b-cats">
-        <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catAlloc">Allocate</button><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
+        <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catViewBtn">Table view</button><button type="button" class="linkbtn" id="catAlloc">Allocate</button><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
         <div class="sgbox" id="sgBox" hidden></div>
         <div class="alloc-top"><div><div class="label">Left to allocate</div><div class="v num" id="allocLeft"></div></div><div class="alloc-sub" id="allocSub"></div></div>
         <div id="cats"></div>
+        <div id="catTbl" hidden></div>
         <form id="cgForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" novalidate><input id="cgIn" maxlength="20" placeholder="New group (Bills, Fun, Savings)" autocomplete="off" aria-label="New group name" style="flex:1;min-width:9rem"><button class="chip" type="submit">+ Group</button><button class="chip" type="button" id="cgSheet" hidden>Use my sheet's groups</button></form>
         <form id="catForm" class="grid" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)" novalidate>
           <div class="field"><label class="label" for="cName">New category</label><input id="cName" placeholder="Pets" maxlength="28" autocomplete="off"></div>
@@ -2275,7 +2298,7 @@ body.lay-minimal .wkrow { display: none; }
         (grpSel(c) + '<button class="linkbtn rencat" data-id="' + c.id + '" type="button">Rename</button> <button class="linkbtn delcat" data-id="' + c.id + '" type="button"' + (used ? ' disabled title="Delete its transactions first"' : '') + '>Remove</button>') + '</span></div></div></div>' });
     });
     h = catGroupHtml(rowsH);
-    $('cats').innerHTML = h || '<div class="empty">No categories yet. Add one below.</div>'; syncGrpTools();
+    $('cats').innerHTML = h || '<div class="empty">No categories yet. Add one below.</div>'; syncGrpTools(); renderCatTable();
 
     // ledger filters
     var lt = $('ledgerTag'), ltv = lt.value, allTags = tagList();
@@ -5670,6 +5693,78 @@ body.lay-minimal .wkrow { display: none; }
 
   // ---- edit buttons (categories, goals, debts, transfers) ----
   var editingCat = null, editingGoal = null, editingDebt = null, editingXfer = null;
+  // ---- envelope table (like the Aspire budget sheet) ----
+  function envFrom() { return state.settings.envFrom || todayStr.slice(0, 7); }
+  function envState(mk) {
+    var from = envFrom(), cum = {}, bud = {}, act = {}, cash = 0, cards = 0, noCat = 0, noAcct = 0;
+    state.cats.forEach(function (c) { cum[c.id] = 0; bud[c.id] = 0; act[c.id] = 0; });
+    state.allocs.forEach(function (a) { var k = a.date.slice(0, 7); if (k < from || k > mk || cum[a.cat] === undefined) return; cum[a.cat] += a.amt; if (k === mk) bud[a.cat] += a.amt; });
+    state.tx.forEach(function (t) {
+      var k = t.date.slice(0, 7); if (isAdj(t) || k < from || k > mk) return;
+      if (t.type === 'expense') { if (!t.cat) noCat++; else if (cum[t.cat] !== undefined) { cum[t.cat] -= t.amt; if (k === mk) act[t.cat] -= t.amt; } }
+      if (!t.acct && t.status !== 'pending') noAcct++;
+    });
+    state.accounts.forEach(function (a) { if (a.type === 'Credit card') cards += a.balance; else if (a.type !== 'Investment') cash += a.balance; });
+    var held = 0; state.cats.forEach(function (c) { held += cum[c.id]; });
+    var money = Math.round((cash - cards) * 100) / 100;
+    return { cum: cum, bud: bud, act: act, money: money, held: Math.round(held * 100) / 100, atb: Math.round((money - held) * 100) / 100, noCat: noCat, noAcct: noAcct };
+  }
+  function ev(v) { return '<span class="' + (v < -0.004 ? 'neg' : (v > 0.004 ? 'pos' : '')) + '">' + money.format(v) + '</span>'; }
+  function renderCatTable() {
+    var on = state.settings.catView === 'table', box = $('catTbl');
+    $('cats').hidden = on; box.hidden = !on; $('catViewBtn').textContent = on ? 'Card view' : 'Table view';
+    if (!on) return;
+    var E = envState(view), h = '', neg = 0, tg = 0;
+    state.cats.forEach(function (c) { if (E.cum[c.id] < -0.004) neg++; });
+    var issues = [];
+    if (E.atb < -0.004) issues.push('Your categories hold ' + money.format(-E.atb) + ' more than your accounts do.');
+    if (neg) issues.push(neg + (neg === 1 ? ' category is' : ' categories are') + ' overspent.');
+    if (E.noCat) issues.push(E.noCat + (E.noCat === 1 ? ' expense has' : ' expenses have') + ' no category.');
+    if (E.noAcct) issues.push(E.noAcct + (E.noAcct === 1 ? ' entry has' : ' entries have') + ' no account.');
+    h += '<div class="ctop"><div><div class="label">Money in accounts</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
+    h += '<div class="ccheck ' + (issues.length ? 'bad' : 'ok') + '" role="status"><b>' + (issues.length ? 'Needs attention' : 'Everything adds up') + '</b>' + (issues.length ? '<ul>' + issues.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : ' Your accounts match what is in your categories.') + '</div>';
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><button type="button" class="chip" id="tbFund">Fund my targets</button><label class="smallnote" style="display:flex;gap:6px;align-items:center;margin:0">Count from <input type="month" id="tbFrom" value="' + envFrom() + '" aria-label="Count from month"></label></div>';
+    var rowsOf = function (list) {
+      return list.map(function (c) {
+        var cum = E.cum[c.id], gl = c.goal > 0 ? Math.max(0, Math.min(1, cum / c.goal)) : 0;
+        return '<tr><td>' + esc(c.name) + (c.goal > 0 ? '<div class="gbar" title="' + Math.round(gl * 100) + '% of goal"><i style="width:' + Math.round(gl * 100) + '%"></i></div>' : '') + '</td><td class="num">' + ev(cum) + '</td><td class="num">' + money.format(E.act[c.id]) + '</td><td class="num">' + money.format(E.bud[c.id]) + '</td><td><input class="tbt num" data-id="' + c.id + '" type="number" min="0" step="1" value="' + (c.limit || 0) + '" aria-label="Target for ' + esc(c.name) + '"></td><td><input class="tbg num" data-id="' + c.id + '" type="number" min="0" step="1" value="' + (c.goal > 0 ? c.goal : '') + '" placeholder="none" aria-label="Goal for ' + esc(c.name) + '"></td></tr>';
+      }).join('');
+    };
+    var body = '';
+    if (!state.catGroups.length) body = rowsOf(state.cats);
+    else alOrder().forEach(function (g) {
+      var sum = function (o) { return g.cats.reduce(function (a, c) { return a + (o[c.id] || 0); }, 0); }, shut = !!state.catShut[g.g];
+      var tgt = g.cats.reduce(function (a, c) { return a + (c.limit || 0); }, 0);
+      body += '<tr class="cgh"><td><button type="button" class="tbtog" data-g="' + esc(g.g) + '" aria-expanded="' + (!shut) + '">' + (shut ? '\u25B8 ' : '\u25BE ') + (g.g ? esc(g.g) : 'No group') + '</button></td><td class="num">' + money.format(sum(E.cum)) + '</td><td class="num">' + money.format(sum(E.act)) + '</td><td class="num">' + money.format(sum(E.bud)) + '</td><td class="num">' + money.format(tgt) + '</td><td></td></tr>' + (shut ? '' : rowsOf(g.cats));
+    });
+    h += '<div class="ctbl-wrap"><table class="ctbl"><thead><tr><th scope="col">Category</th><th scope="col">Available</th><th scope="col">Activity</th><th scope="col">Budgeted</th><th scope="col">Target</th><th scope="col">Goal</th></tr></thead><tbody>' + (body || '<tr><td colspan="6">No categories yet.</td></tr>') + '</tbody></table></div>';
+    var opts = function (pool) { return (pool ? '<option value="">Available to budget</option>' : '') + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }); };
+    h += '<form id="mvForm" novalidate><b style="font-size:0.86rem">Move money</b><select id="mvFrom" aria-label="From">' + opts(true) + '</select><span aria-hidden="true">to</span><select id="mvTo" aria-label="To">' + opts(true) + '</select><input id="mvAmt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount" aria-label="Amount" style="width:6.5rem"><button class="chip" type="submit">Move</button><span class="error" id="mvErr" role="alert"></span></form>';
+    h += '<p class="smallnote">Available is what is left in each category from the month you count from, including earlier months. Budgeted and Activity are for ' + monthName(view) + '. Target is the monthly amount you plan for the category. A goal is a total to save up to.</p>';
+    box.innerHTML = h;
+    var fs = $('mvFrom'); if (fs) fs.selectedIndex = 0; var ts = $('mvTo'); if (ts && ts.options.length > 1) ts.selectedIndex = 1;
+  }
+  $('catViewBtn').addEventListener('click', function () { state.settings.catView = state.settings.catView === 'table' ? 'cards' : 'table'; save(); render(); });
+  $('catTbl').addEventListener('change', function (e) {
+    var t = e.target, i = catIndex(t.dataset && t.dataset.id);
+    if (t.classList.contains('tbt') && i > -1) { var v = parseFloat(t.value); state.cats[i].limit = v >= 0 ? Math.round(v) : 0; save(); render(); }
+    else if (t.classList.contains('tbg') && i > -1) { var g = parseFloat(t.value); if (g > 0) state.cats[i].goal = Math.round(g); else delete state.cats[i].goal; save(); render(); }
+    else if (t.id === 'tbFrom') { if (t.value) { state.settings.envFrom = t.value; save(); render(); } }
+  });
+  $('catTbl').addEventListener('click', function (e) {
+    var g = e.target.closest('.tbtog'); if (g) { var k = g.dataset.g; if (state.catShut[k]) delete state.catShut[k]; else state.catShut[k] = 1; save(); render(); return; }
+    if (e.target.id === 'tbFund') { var E = envState(view); openAlloc(Math.max(0, E.atb), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true, '', 'Fund my targets'); }
+  });
+  $('catTbl').addEventListener('submit', function (e) {
+    if (e.target.id !== 'mvForm') return; e.preventDefault();
+    var f = $('mvFrom').value, to = $('mvTo').value, amt = Math.round((parseFloat($('mvAmt').value) || 0) * 100) / 100, err = '';
+    if (!(amt > 0)) err = 'Enter an amount greater than zero.'; else if (f === to) err = 'Choose two different places.';
+    $('mvErr').textContent = err; if (err) return;
+    var date = view === todayStr.slice(0, 7) ? todayStr : view + '-01', at = Date.now(), nm = function (id) { var c = state.cats[catIndex(id)]; return c ? c.name : 'Available to budget'; };
+    if (f) state.allocs.push({ id: uid(), date: date, cat: f, amt: -amt, note: 'Moved to ' + nm(to), at: at });
+    if (to) state.allocs.push({ id: uid(), date: date, cat: to, amt: amt, note: 'Moved from ' + nm(f), at: at + 1 });
+    save(); render(); toast('Moved ' + money.format(amt));
+  });
   // ---- allocate a paycheck ----
   var alDate = '', alSrc = '';
   function alGivenIn(month, id) { return state.allocs.reduce(function (a, x) { return x.cat === id && x.date.slice(0, 7) === month ? a + x.amt : a; }, 0); }
@@ -5702,15 +5797,15 @@ body.lay-minimal .wkrow { display: none; }
   }
   function alFillLimits() {
     var amt = parseFloat($('alAmt').value) || 0, month = alDate.slice(0, 7), need = {}, total = 0;
-    state.cats.forEach(function (c) { var n = Math.max(0, (c.limit || 0) - alGivenIn(month, c.id)); need[c.id] = n; total += n; });
+    state.cats.forEach(function (c) { var n = Math.max(0, (c.limit || 0) - alGivenIn(month, c.id)); if (c.goal > 0) { var cur = envState(month).cum[c.id] || 0; n = Math.min(n, Math.max(0, c.goal - cur)); } need[c.id] = n; total += n; });
     var k = total > amt && total > 0 ? amt / total : 1, run = 0, last = null;
     document.querySelectorAll('#alRows .alin').forEach(function (i) {
       var v = Math.floor((need[i.dataset.id] || 0) * k * 100) / 100; i.value = v > 0 ? v : ''; run += v; if (v > 0) last = i;
     });
     alSum();
   }
-  function openAlloc(amt, date, fill, src) {
-    alDate = date || todayStr; alSrc = src || ''; $('alAmt').value = amt > 0 ? Math.round(amt * 100) / 100 : '';
+  function openAlloc(amt, date, fill, src, title) {
+    alDate = date || todayStr; alSrc = src || ''; $('alTitle').textContent = title || 'Allocate your paycheck'; $('alAmt').value = amt > 0 ? Math.round(amt * 100) / 100 : '';
     $('alAsk').checked = !!state.settings.noAskAlloc; $('alErr').textContent = '';
     alBuild(); if (fill && amt > 0) alFillLimits(); else alSum();
     $('alDlg').hidden = false; var f = document.querySelector('#alRows .alin'); if (f) f.focus();
