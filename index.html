@@ -1220,7 +1220,7 @@ body.lay-minimal .wkrow { display: none; }
       <section class="panel" data-pid="b-cats">
         <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catViewBtn">Table view</button><button type="button" class="linkbtn" id="catAlloc">Allocate</button><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
         <div class="sgbox" id="sgBox" hidden></div>
-        <div class="alloc-top"><div><div class="label">Left to allocate</div><div class="v num" id="allocLeft"></div></div><div class="alloc-sub" id="allocSub"></div></div>
+        <div class="alloc-top"><div><div class="label">Available to budget</div><div class="v num" id="allocLeft"></div></div><div class="alloc-sub" id="allocSub"></div></div>
         <div id="cats"></div>
         <div id="catTbl" hidden></div>
         <form id="cgForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" novalidate><input id="cgIn" maxlength="20" placeholder="New group (Bills, Fun, Savings)" autocomplete="off" aria-label="New group name" style="flex:1;min-width:9rem"><button class="chip" type="submit">+ Group</button><button class="chip" type="button" id="cgSheet" hidden>Use my sheet's groups</button></form>
@@ -2276,10 +2276,8 @@ body.lay-minimal .wkrow { display: none; }
     // allocation (money put into each category for this month)
     function allocOf(c) { return state.allocs.reduce(function (s, a) { return a.cat === c.id && a.date.slice(0, 7) === view ? s + a.amt : s; }, 0); }
     var allocated = state.cats.reduce(function (s, c) { return s + allocOf(c); }, 0), left2 = income - allocated;
-    var al = $('allocLeft'); al.textContent = money.format(left2); al.className = 'v num ' + (left2 === 0 ? 'zero' : (left2 < 0 ? 'neg' : 'pos'));
-    $('allocSub').textContent = income > 0
-      ? money0.format(allocated) + ' of ' + money0.format(income) + ' income put into categories' + (left2 < 0 ? ' (over by ' + money0.format(-left2) + ')' : '')
-      : money0.format(allocated) + ' put into categories. Log income to see what is left.';
+    var EV = envState(view), atb = EV.atb, al = $('allocLeft'); al.textContent = money.format(atb); al.className = 'v num ' + (Math.abs(atb) < 0.005 ? 'zero' : (atb < 0 ? 'neg' : 'pos'));
+    $('allocSub').textContent = money0.format(EV.money) + ' in your accounts, ' + money0.format(EV.held) + ' already in categories' + (atb < 0 ? ' (over by ' + money0.format(-atb) + ')' : '') + '.';
 
     // categories
     var h = '', rowsH = [], carry = computeCarry(view); lastByCat = byCat; effLim = {};
@@ -5705,7 +5703,7 @@ body.lay-minimal .wkrow { display: none; }
       if (!t.acct && t.status !== 'pending') noAcct++;
     });
     var debtAcct = {}; state.debts.forEach(function (d) { if (d.acct) debtAcct[d.acct] = 1; });
-    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment') return; cash += a.balance; });
+    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment' || !(a.balance > 0)) return; cash += a.balance; });
     var held = 0; state.cats.forEach(function (c) { held += cum[c.id]; });
     var money = Math.round(cash * 100) / 100;
     return { cum: cum, bud: bud, act: act, money: money, held: Math.round(held * 100) / 100, atb: Math.round((money - held) * 100) / 100, noCat: noCat, noAcct: noAcct };
@@ -5834,7 +5832,7 @@ body.lay-minimal .wkrow { display: none; }
   $('catAlloc').addEventListener('click', function () {
     var inc = 0, al = 0; state.tx.forEach(function (t) { if (t.type === 'income' && t.date.slice(0, 7) === view && !t.adj) inc += t.amt; });
     state.allocs.forEach(function (a) { if (a.date.slice(0, 7) === view) al += a.amt; });
-    openAlloc(Math.max(0, inc - al), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true, '');
+    openAlloc(Math.max(0, envState(view).atb), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true, '');
   });
   function grpOpts(list, fn) {
     if (!state.catGroups.length) return list.map(fn).join('');
