@@ -5705,11 +5705,12 @@ body.lay-minimal .wkrow { display: none; }
     state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment' || (posOnly && !(a.balance > 0))) return; t += a.balance; });
     return Math.round(t * 100) / 100;
   }
+  function envTouch(d) { var k = (d || '').slice(0, 7); if (k && k < envFrom()) { state.settings.envFrom = k; toast('Now counting from ' + monthName(k) + '.'); } }
   function envFrom() { return state.settings.envFrom || todayStr.slice(0, 7); }
   function envState(mk) {
     var from = envFrom(), cum = {}, bud = {}, act = {}, cash = 0, cards = 0, noCat = 0, noAcct = 0, given = 0;
     state.cats.forEach(function (c) { cum[c.id] = 0; bud[c.id] = 0; act[c.id] = 0; });
-    state.allocs.forEach(function (a) { var k = a.date.slice(0, 7); if (k < from || k > mk || cum[a.cat] === undefined) return; cum[a.cat] += a.amt; given += a.amt; if (k === mk) bud[a.cat] += a.amt; });
+    state.allocs.forEach(function (a) { var k = a.date.slice(0, 7); if (k < from || cum[a.cat] === undefined) return; if (k <= mk) cum[a.cat] += a.amt; given += a.amt; if (k === mk) bud[a.cat] += a.amt; });
     state.tx.forEach(function (t) {
       var k = t.date.slice(0, 7); if (isAdj(t) || k < from || k > mk) return;
       if (t.type === 'expense') { if (!t.cat) noCat++; else if (cum[t.cat] !== undefined) { cum[t.cat] -= t.amt; if (k === mk) act[t.cat] -= t.amt; } }
@@ -5755,6 +5756,7 @@ body.lay-minimal .wkrow { display: none; }
     if (!(amt > 0)) err = 'Enter an amount greater than zero.'; else if (f === to) err = 'Choose two different places.';
     $('mvErr').textContent = err; if (err) return;
     var date = view === todayStr.slice(0, 7) ? todayStr : view + '-01', at = Date.now(), nm = function (id) { var c = state.cats[catIndex(id)]; return c ? c.name : 'Available to budget'; };
+    envTouch(date);
     if (f) state.allocs.push({ id: uid(), date: date, cat: f, amt: -amt, note: 'Moved to ' + nm(to), at: at });
     if (to) state.allocs.push({ id: uid(), date: date, cat: to, amt: amt, note: 'Moved from ' + nm(f), at: at + 1 });
     save(); render(); toast('Moved ' + money.format(amt));
@@ -5820,7 +5822,7 @@ body.lay-minimal .wkrow { display: none; }
       var v = Math.round((parseFloat(i.value) || 0) * 100) / 100;
       if (v > 0) { state.allocs.push({ id: uid(), date: alDate, cat: i.dataset.id, amt: v, note: 'Paycheck', at: at + n, src: alSrc || undefined }); n++; }
     });
-    state.settings.noAskAlloc = $('alAsk').checked;
+    state.settings.noAskAlloc = $('alAsk').checked; envTouch(alDate);
     if (alDate.slice(0, 7) !== view) view = alDate.slice(0, 7);
     save(); render(); closeAlloc(); toast('Allocated ' + money.format(r.tot) + ' to ' + n + (n === 1 ? ' category' : ' categories'));
   });
