@@ -2288,6 +2288,7 @@ body.lay-minimal .wkrow { display: none; }
       var v = byCat[c.id] || 0, pct = lim > 0 ? v / lim : (v > 0 ? 2 : 0);
       var cls = pct > 1 ? 'bad' : pct >= 0.8 ? 'warn' : '';
       var status = pct > 1 ? 'Over by ' + money0.format(v - lim) : pct >= 0.8 ? 'Close to limit' : 'On track';
+      if (v > lim && (EN.cum[c.id] || 0) >= -0.004 && (EN.bud[c.id] || 0) > 0) { cls = ''; status = 'Covered by budget'; }
       var used = state.tx.some(function (t) { return t.cat === c.id; });
       var al0 = allocOf(c), rem = al0 + (carry.al[c.id] || 0) - v, remCls = rem === 0 ? 'zero' : (rem < 0 ? 'neg' : 'pos');
       var RR = 27, RC = 2 * Math.PI * RR, ring = '<span class="catring ' + cls + '" aria-label="' + (lim > 0 ? Math.round(pct * 100) + '% of the limit used' : 'No limit') + '"><svg viewBox="0 0 64 64" width="64" height="64"><circle class="trk" cx="32" cy="32" r="' + RR + '"/><circle class="arc" cx="32" cy="32" r="' + RR + '" stroke-dasharray="' + RC.toFixed(2) + '" stroke-dashoffset="' + (RC * (1 - Math.min(1, pct))).toFixed(2) + '"/></svg><b>' + (lim > 0 ? Math.round(pct * 100) + '%' : '&ndash;') + '</b></span>';
@@ -5708,16 +5709,19 @@ body.lay-minimal .wkrow { display: none; }
   function envTouch(d) { var k = (d || '').slice(0, 7); if (k && k < envFrom()) { state.settings.envFrom = k; toast('Now counting from ' + monthName(k) + '.'); } }
   function envFrom() { return state.settings.envFrom || todayStr.slice(0, 7); }
   function envState(mk) {
-    var from = envFrom(), cum = {}, bud = {}, act = {}, cash = 0, cards = 0, noCat = 0, noAcct = 0, given = 0;
-    state.cats.forEach(function (c) { cum[c.id] = 0; bud[c.id] = 0; act[c.id] = 0; });
-    state.allocs.forEach(function (a) { var k = a.date.slice(0, 7); if (k < from || cum[a.cat] === undefined) return; if (k <= mk) cum[a.cat] += a.amt; given += a.amt; if (k === mk) bud[a.cat] += a.amt; });
+    var from = envFrom(), cum = {}, bud = {}, act = {}, cash = 0, cards = 0, noCat = 0, noAcct = 0, all = {}, given = 0;
+    state.cats.forEach(function (c) { cum[c.id] = 0; bud[c.id] = 0; act[c.id] = 0; all[c.id] = 0; });
+    state.allocs.forEach(function (a) { var k = a.date.slice(0, 7); if (k < from || cum[a.cat] === undefined) return; if (k <= mk) cum[a.cat] += a.amt; all[a.cat] += a.amt; given += a.amt; if (k === mk) bud[a.cat] += a.amt; });
     state.tx.forEach(function (t) {
-      var k = t.date.slice(0, 7); if (isAdj(t) || k < from || k > mk) return;
+      var k = t.date.slice(0, 7); if (isAdj(t) || k < from) return;
+      if (t.type === 'expense' && t.cat && all[t.cat] !== undefined) all[t.cat] -= t.amt;
+      if (k > mk) return;
       if (t.type === 'expense') { if (!t.cat) noCat++; else if (cum[t.cat] !== undefined) { cum[t.cat] -= t.amt; if (k === mk) act[t.cat] -= t.amt; } }
       if (!t.acct && t.status !== 'pending') noAcct++;
     });
+    [cum, bud, act, all].forEach(function (o) { Object.keys(o).forEach(function (k) { o[k] = Math.round(o[k] * 100) / 100 + 0; }); });
     cash = cashTotal();
-    var held = 0, heldPos = 0; state.cats.forEach(function (c) { held += cum[c.id]; heldPos += Math.max(0, cum[c.id]); });
+    var held = 0, heldPos = 0; state.cats.forEach(function (c) { held += all[c.id]; heldPos += Math.max(0, all[c.id]); });
     var money = Math.round(cash * 100) / 100;
     var pos = cashTotal(true);
     return { cum: cum, bud: bud, act: act, money: money, pos: pos, held: Math.round(held * 100) / 100, atb: Math.round((pos - given) * 100) / 100, over: Math.round((given - pos) * 100) / 100, noCat: noCat, noAcct: noAcct };
@@ -5727,7 +5731,6 @@ body.lay-minimal .wkrow { display: none; }
     var E = envState(view), h = '', neg = 0;
     state.cats.forEach(function (c) { if (E.cum[c.id] < -0.004) neg++; });
     var issues = [];
-    if (E.over > 0.004) issues.push('You have put ' + money.format(E.over) + ' more into categories than the positive balances in your accounts.');
     if (neg) issues.push(neg + (neg === 1 ? ' category is' : ' categories are') + ' overspent.');
     if (E.noCat) issues.push(E.noCat + (E.noCat === 1 ? ' expense has' : ' expenses have') + ' no category.');
     if (E.noAcct) issues.push(E.noAcct + (E.noAcct === 1 ? ' entry has' : ' entries have') + ' no account.');
