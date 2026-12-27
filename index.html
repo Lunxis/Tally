@@ -178,6 +178,16 @@ section.panel.dropafter { box-shadow: 0 4px 0 var(--accent); }
 body.arranging #fab, body.arranging #notesFab { outline: 2px dashed var(--accent); outline-offset: 3px; cursor: grab; touch-action: none; z-index: 25; }
 #quick { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 30; display: grid; place-items: center; padding: 16px; overflow-y: auto; }
 #quick[hidden] { display: none; }
+#alDlg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 31; display: grid; place-items: start center; padding: 16px; overflow-y: auto; }
+#alDlg[hidden] { display: none !important; }
+#alDlg form { width: min(520px, 100%); margin: 4vh 0; }
+#alDlg .alrow { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+#alDlg .alrow .aln { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#alDlg .alrow small { color: var(--muted); display: block; font-size: 0.74rem; }
+#alDlg .alrow input { width: 6.5rem; text-align: right; }
+#alDlg .alg { margin: 12px 0 2px; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+#alSum { position: sticky; bottom: 0; background: var(--panel, var(--bg)); padding: 8px 0; font-weight: 600; }
+#alSum.over { color: var(--bad, #c0392b); }
 #quick form { width: min(440px, 100%); }
 #quick .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 #quick .grid .full { grid-column: 1 / -1; }
@@ -1186,7 +1196,7 @@ body.lay-minimal .wkrow { display: none; }
 
 
       <section class="panel" data-pid="b-cats">
-        <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
+        <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catAlloc">Allocate</button><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
         <div class="sgbox" id="sgBox" hidden></div>
         <div class="alloc-top"><div><div class="label">Left to allocate</div><div class="v num" id="allocLeft"></div></div><div class="alloc-sub" id="allocSub"></div></div>
         <div id="cats"></div>
@@ -1756,6 +1766,17 @@ body.lay-minimal .wkrow { display: none; }
     <form id="noteForm" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px" novalidate><select id="noteGrp" aria-label="Group" style="max-width:9rem"></select><input id="noteIn" maxlength="200" placeholder="Add an idea" autocomplete="off" aria-label="New idea" style="flex:1;min-width:0"><button class="primary" type="submit">Add</button></form>
     <div id="notesTools" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="small" id="notesCopy">Copy my notes</button><button type="button" class="small" id="notesClear">Remove all notes</button></div>
     <div id="notesOut" hidden style="margin-top:8px"><textarea id="notesBox" rows="7" readonly aria-label="Your notes as text" style="width:100%;box-sizing:border-box"></textarea><p class="smallnote" id="notesMsg"></p></div>
+  </div>
+  <div id="alDlg" role="dialog" aria-modal="true" aria-labelledby="alTitle" hidden>
+    <form id="alForm" class="panel" novalidate>
+      <header><h2 id="alTitle">Allocate your paycheck</h2><button type="button" class="linkbtn" id="alSkip">Skip</button></header>
+      <div class="field"><label class="label" for="alAmt">Amount to allocate (<span class="cursym">$</span>)</label><input id="alAmt" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="chip" id="alFill">Fill from my limits</button><button type="button" class="chip" id="alClear">Clear</button></div>
+      <div id="alRows"></div>
+      <div id="alSum" role="status"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:0.86rem"><input type="checkbox" id="alAsk"> Don't ask after paychecks (use Allocate in Categories instead)</label>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="primary" type="submit">Save allocations</button><span class="error" id="alErr" role="alert"></span></div>
+    </form>
   </div>
   <div id="quick" role="dialog" aria-modal="true" aria-labelledby="quickTitle" hidden>
     <form id="quickForm" class="panel" novalidate>
@@ -2399,6 +2420,7 @@ body.lay-minimal .wkrow { display: none; }
     if (date.slice(0, 7) !== view) view = date.slice(0, 7);
     $('tAmt').value = ''; $('tDesc').value = ''; $('tTags').value = ''; $('tDeduct').checked = false; $('tReimb').checked = false; $('tReimbWho').value = ''; $('tReimbWho').hidden = true; $('tShare').checked = false; $('tShareWho').value = ''; $('tShareWho').hidden = true; $('tFxAmt').value = ''; $('tFxCur').value = ''; $('tFxRate').value = ''; $('fxWrap').open = false;
     save(); render(); $('tAmt').focus();
+    if (type === 'income' && !nt.adj && !state.settings.noAskAlloc && state.cats.length) openAlloc(nt.amt, nt.date, true);
   });
 
   $('catForm').addEventListener('submit', function (e) {
@@ -5637,6 +5659,76 @@ body.lay-minimal .wkrow { display: none; }
 
   // ---- edit buttons (categories, goals, debts, transfers) ----
   var editingCat = null, editingGoal = null, editingDebt = null, editingXfer = null;
+  // ---- allocate a paycheck ----
+  var alDate = '';
+  function alGivenIn(month, id) { return state.allocs.reduce(function (a, x) { return x.cat === id && x.date.slice(0, 7) === month ? a + x.amt : a; }, 0); }
+  function alOrder() {
+    var out = [], gs = state.catGroups.concat(['']);
+    gs.forEach(function (g) {
+      var m = state.cats.filter(function (c) { return g === '' ? state.catGroups.indexOf(c.grp) < 0 : c.grp === g; });
+      if (m.length) out.push({ g: g, cats: m });
+    });
+    return out;
+  }
+  function alBuild() {
+    var h = '', multi = state.catGroups.length > 0, month = alDate.slice(0, 7);
+    alOrder().forEach(function (grp) {
+      if (multi) h += '<div class="alg">' + (grp.g ? esc(grp.g) : 'No group') + '</div>';
+      grp.cats.forEach(function (c) {
+        var given = alGivenIn(month, c.id);
+        h += '<div class="alrow"><label class="aln" for="al-' + c.id + '">' + esc(c.name) + '<small>Limit ' + money0.format(c.limit) + (given > 0 ? ' · already allocated ' + money0.format(given) : '') + '</small></label><input class="alin num" id="al-' + c.id + '" data-id="' + c.id + '" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>';
+      });
+    });
+    $('alRows').innerHTML = h || '<div class="empty">Add a category first.</div>';
+  }
+  function alSum() {
+    var tot = 0; document.querySelectorAll('#alRows .alin').forEach(function (i) { tot += parseFloat(i.value) || 0; });
+    tot = Math.round(tot * 100) / 100;
+    var amt = parseFloat($('alAmt').value) || 0, left = Math.round((amt - tot) * 100) / 100;
+    $('alSum').textContent = 'Assigned ' + money.format(tot) + ' of ' + money.format(amt) + (left < 0 ? ' · over by ' + money.format(-left) : ' · ' + money.format(left) + ' left');
+    $('alSum').className = left < 0 ? 'over' : '';
+    return { tot: tot, amt: amt, left: left };
+  }
+  function alFillLimits() {
+    var amt = parseFloat($('alAmt').value) || 0, month = alDate.slice(0, 7), need = {}, total = 0;
+    state.cats.forEach(function (c) { var n = Math.max(0, (c.limit || 0) - alGivenIn(month, c.id)); need[c.id] = n; total += n; });
+    var k = total > amt && total > 0 ? amt / total : 1, run = 0, last = null;
+    document.querySelectorAll('#alRows .alin').forEach(function (i) {
+      var v = Math.floor((need[i.dataset.id] || 0) * k * 100) / 100; i.value = v > 0 ? v : ''; run += v; if (v > 0) last = i;
+    });
+    alSum();
+  }
+  function openAlloc(amt, date, fill) {
+    alDate = date || todayStr; $('alAmt').value = amt > 0 ? Math.round(amt * 100) / 100 : '';
+    $('alAsk').checked = !!state.settings.noAskAlloc; $('alErr').textContent = '';
+    alBuild(); if (fill && amt > 0) alFillLimits(); else alSum();
+    $('alDlg').hidden = false; var f = document.querySelector('#alRows .alin'); if (f) f.focus();
+  }
+  function closeAlloc() { $('alDlg').hidden = true; }
+  $('alSkip').addEventListener('click', function () { state.settings.noAskAlloc = $('alAsk').checked; save(); closeAlloc(); });
+  $('alAmt').addEventListener('input', alSum);
+  $('alRows').addEventListener('input', alSum);
+  $('alFill').addEventListener('click', alFillLimits);
+  $('alClear').addEventListener('click', function () { document.querySelectorAll('#alRows .alin').forEach(function (i) { i.value = ''; }); alSum(); });
+  $('alDlg').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); $('alSkip').click(); } });
+  $('alForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = alSum(), n = 0, at = Date.now();
+    if (r.left < 0) { $('alErr').textContent = 'The amounts add up to more than the paycheck.'; return; }
+    if (r.tot <= 0) { $('alErr').textContent = 'Enter an amount for at least one category.'; return; }
+    document.querySelectorAll('#alRows .alin').forEach(function (i) {
+      var v = Math.round((parseFloat(i.value) || 0) * 100) / 100;
+      if (v > 0) { state.allocs.push({ id: uid(), date: alDate, cat: i.dataset.id, amt: v, note: 'Paycheck', at: at + n }); n++; }
+    });
+    state.settings.noAskAlloc = $('alAsk').checked;
+    if (alDate.slice(0, 7) !== view) view = alDate.slice(0, 7);
+    save(); render(); closeAlloc(); toast('Allocated ' + money.format(r.tot) + ' to ' + n + (n === 1 ? ' category' : ' categories'));
+  });
+  $('catAlloc').addEventListener('click', function () {
+    var inc = 0, al = 0; state.tx.forEach(function (t) { if (t.type === 'income' && t.date.slice(0, 7) === view && !t.adj) inc += t.amt; });
+    state.allocs.forEach(function (a) { if (a.date.slice(0, 7) === view) al += a.amt; });
+    openAlloc(Math.max(0, inc - al), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true);
+  });
   function grpOpts(list, fn) {
     if (!state.catGroups.length) return list.map(fn).join('');
     var out = '';
