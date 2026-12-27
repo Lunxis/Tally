@@ -2261,7 +2261,7 @@ body.lay-minimal .wkrow { display: none; }
     lt.innerHTML = '<option value="">All tags</option>' + allTags.map(function (g) { return '<option value="' + esc(g) + '">#' + esc(g) + '</option>'; }).join('');
     if (ltv && allTags.indexOf(ltv) > -1) lt.value = ltv;
     var lc = $('ledgerCat'), lcv = lc.value, la = $('ledgerAcct'), lav = la.value;
-    lc.innerHTML = '<option value="">All categories</option>' + state.cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
+    lc.innerHTML = '<option value="">All categories</option>' + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; });
     la.innerHTML = '<option value="">All accounts</option>' + state.accounts.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + '</option>'; }).join('');
     if (lcv && catIndex(lcv) > -1) lc.value = lcv; if (lav && accById(lav)) la.value = lav;
     renderRecurring(); renderGoals();
@@ -2269,7 +2269,8 @@ body.lay-minimal .wkrow { display: none; }
     // select
     var sel = $('tCat'), prev = sel.value;
     var use = {}, dc = {}; state.tx.forEach(function (t) { if (t.type === 'expense' && t.cat) use[t.cat] = (use[t.cat] || 0) + 1; if (t.desc && t.type !== 'income') dc[t.desc] = (dc[t.desc] || 0) + 1; });
-    sel.innerHTML = state.cats.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) { return (use[b.c.id] || 0) - (use[a.c.id] || 0) || a.i - b.i; }).map(function (x) { return '<option value="' + x.c.id + '">' + esc(x.c.name) + '</option>'; }).join('');
+    var srt = state.cats.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) { return (use[b.c.id] || 0) - (use[a.c.id] || 0) || a.i - b.i; }).map(function (x) { return x.c; });
+    sel.innerHTML = grpOpts(srt, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; });
     $('descList').innerHTML = Object.keys(dc).sort(function (a, b) { return dc[b] - dc[a]; }).slice(0, 80).map(function (d) { return '<option value="' + esc(d) + '"></option>'; }).join('');
     if (prev && catIndex(prev) > -1) sel.value = prev;
 
@@ -2443,7 +2444,7 @@ body.lay-minimal .wkrow { display: none; }
   }
   function editRow(t) {
     var inc = t.type === 'income';
-    var opts = state.cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === t.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+    var opts = grpOpts(state.cats, function (c) { return '<option value="' + c.id + '"' + (c.id === t.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>'; });
     return '<form class="txedit" id="editForm" data-id="' + t.id + '" novalidate>' +
       '<div class="field"><label class="label" for="eDate">Date</label><input id="eDate" type="date" value="' + t.date + '"></div>' +
       '<div class="field"><label class="label" for="eAmt">Amount (<span class="cursym">$</span>)</label><input id="eAmt" type="number" min="0" step="0.01" inputmode="decimal" value="' + t.amt + '"></div>' +
@@ -2772,7 +2773,7 @@ body.lay-minimal .wkrow { display: none; }
   }
   var editingAlloc = null;
   function allocEditHtml(a) {
-    var opts = state.cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === a.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+    var opts = grpOpts(state.cats, function (c) { return '<option value="' + c.id + '"' + (c.id === a.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>'; });
     return '<form class="tx xfer alloedit" data-id="' + a.id + '" novalidate style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">' +
       '<label class="field"><span class="label">Category</span><select class="aec">' + opts + '</select></label><label class="field"><span class="label">Amount</span><input class="aea" type="number" min="0" step="0.01" value="' + a.amt + '"></label>' +
       '<label class="field"><span class="label">Date</span><input class="aed" type="date" value="' + a.date + '"></label><label class="field" style="grid-column:1/-1"><span class="label">Note</span><input class="aen" maxlength="60" value="' + esc(a.note || '') + '"></label>' +
@@ -3395,7 +3396,7 @@ body.lay-minimal .wkrow { display: none; }
   // split rows
   function addSplitRow() {
     var d = document.createElement('div'); d.className = 'splitrow';
-    d.innerHTML = '<select class="sc" aria-label="Category">' + state.cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select>' +
+    d.innerHTML = '<select class="sc" aria-label="Category">' + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }) + '</select>' +
       '<input class="sa" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Amount"><button type="button" class="linkbtn sx">Remove</button>';
     $('splitRows').appendChild(d); updateSplitLeft();
   }
@@ -3747,7 +3748,7 @@ body.lay-minimal .wkrow { display: none; }
   }
   function renderTargets() {
     var el = $('tgList'); if (!el) return;
-    var sel = $('tgCat'), v = sel.value; sel.innerHTML = state.cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join(''); if (v && catIndex(v) > -1) sel.value = v;
+    var sel = $('tgCat'), v = sel.value; sel.innerHTML = grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }); if (v && catIndex(v) > -1) sel.value = v;
     var rows = state.cats.filter(function (c) { return c.target; });
     $('tgSub').textContent = rows.length ? monthName(view) : '';
     el.innerHTML = rows.length ? rows.map(function (c) {
@@ -4928,7 +4929,7 @@ body.lay-minimal .wkrow { display: none; }
   });
   function rulesUi() {
     var rc = $('rlCat'), ra = $('rlAcct');
-    if (!rc.contains(document.activeElement) && !ra.contains(document.activeElement)) { var a = rc.value, b = ra.value; rc.innerHTML = '<option value="">Leave category alone</option>' + state.cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join(''); ra.innerHTML = acctOpts('').replace('Not recorded', 'Leave account alone'); rc.value = a; ra.value = b; }
+    if (!rc.contains(document.activeElement) && !ra.contains(document.activeElement)) { var a = rc.value, b = ra.value; rc.innerHTML = '<option value="">Leave category alone</option>' + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }); ra.innerHTML = acctOpts('').replace('Not recorded', 'Leave account alone'); rc.value = a; ra.value = b; }
     $('rlList').innerHTML = state.rules.length ? state.rules.map(function (r) { var ci = catIndex(r.cat), ac = r.acct ? accById(r.acct) : null; return '<div class="cdrow"><span>If the name contains "' + esc(r.match) + '" then ' + [ci > -1 ? 'category ' + esc(state.cats[ci].name) : '', ac ? 'account ' + esc(ac.name) : '', r.tag ? 'tag #' + esc(r.tag) : ''].filter(Boolean).join(', ') + '</span><button type="button" class="linkbtn rlrm" data-id="' + r.id + '">Remove</button></div>'; }).join('') : '<div class="empty">No rules yet.</div>';
   }
   $('rlForm').addEventListener('submit', function (e) {
@@ -5340,7 +5341,7 @@ body.lay-minimal .wkrow { display: none; }
     var allOn = shown.length > 0 && shown.every(function (i) { return selIds[i]; }), allLbl = allOn ? 'Unselect all' : 'Select all ' + shown.length + ' shown';
     if (!k) { bar.innerHTML = '<span class="becount">Tap entries to select them</span><button type="button" class="linkbtn" id="beAll">' + allLbl + '</button>'; return; }
     if (document.activeElement && document.activeElement.id === 'beTag' && bar.querySelector('#beCount')) { bar.querySelector('#beCount').textContent = k + ' selected'; return; }
-    var cats = '<option value="">Set category...</option>' + state.cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
+    var cats = '<option value="">Set category...</option>' + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; });
     var accs = '<option value="">Set account...</option><option value="none">Not recorded</option>' + state.accounts.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + '</option>'; }).join('');
     bar.innerHTML = '<span id="beCount" class="becount">' + k + ' selected</span><button type="button" class="linkbtn" id="beAll">' + allLbl + '</button>' +
       '<select id="beCat" aria-label="Set category for selected">' + cats + '</select><select id="beAcct" aria-label="Set account for selected">' + accs + '</select>' +
@@ -5636,6 +5637,14 @@ body.lay-minimal .wkrow { display: none; }
 
   // ---- edit buttons (categories, goals, debts, transfers) ----
   var editingCat = null, editingGoal = null, editingDebt = null, editingXfer = null;
+  function grpOpts(list, fn) {
+    if (!state.catGroups.length) return list.map(fn).join('');
+    var out = '';
+    state.catGroups.forEach(function (g) { var m = list.filter(function (c) { return c.grp === g; }); if (m.length) out += '<optgroup label="' + esc(g) + '">' + m.map(fn).join('') + '</optgroup>'; });
+    var rest = list.filter(function (c) { return state.catGroups.indexOf(c.grp) < 0; });
+    if (rest.length) out += out ? '<optgroup label="No group">' + rest.map(fn).join('') + '</optgroup>' : rest.map(fn).join('');
+    return out;
+  }
   function grpSel(c) {
     if (!state.catGroups.length) return '';
     return '<select class="cgsel" data-id="' + c.id + '" aria-label="Group for ' + esc(c.name) + '"><option value="">No group</option>' + state.catGroups.map(function (g) { return '<option' + (c.grp === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select> ';
@@ -6029,7 +6038,7 @@ body.lay-minimal .wkrow { display: none; }
   }
   function renderWhatIf() {
     if (!$('wiOut')) return;
-    var opts = '<option value="">No category</option>' + state.cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
+    var opts = '<option value="">No category</option>' + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; });
     if ($('wiCat').innerHTML !== opts) { var cv = $('wiCat').value; $('wiCat').innerHTML = opts; $('wiCat').value = cv; }
     var aopts = '<option value="">Any account</option>' + state.accounts.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + '</option>'; }).join('');
     if ($('wiAcct').innerHTML !== aopts) { var av = $('wiAcct').value; $('wiAcct').innerHTML = aopts; $('wiAcct').value = av; }
@@ -6849,7 +6858,7 @@ body.lay-minimal .wkrow { display: none; }
     var b = e.target.closest('.markpaid'); if (b) { markPaid(b.dataset.bill, b.dataset.month); return; }
     b = e.target.closest('.unpay'); if (b) unpay(b.dataset.bill, b.dataset.month);
   });
-  function catOpts(sel) { return '<option value="">No category</option>' + state.cats.map(function (c) { return '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join(''); }
+  function catOpts(sel) { return '<option value="">No category</option>' + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }); }
   $('bills').addEventListener('change', function (e) {
     var t = e.target, b = state.bills.filter(function (x) { return x.id === t.dataset.id; })[0]; if (!b) return;
     if (t.classList.contains('bcat')) b.cat = t.value; else if (t.classList.contains('bacct')) b.acct = t.value; else return;
@@ -6885,7 +6894,7 @@ body.lay-minimal .wkrow { display: none; }
 
   // ---- quick add ----
   function openQuick() {
-    var qc = $('qCat'); qc.innerHTML = state.cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
+    var qc = $('qCat'); qc.innerHTML = grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; });
     $('qAcct').innerHTML = acctOpts(''); $('qErr').textContent = ''; $('qType').value = 'expense'; $('qCatField').hidden = false; $('qAcctLbl').textContent = 'Paid with';
     $('qSmart').value = ''; $('qGuess').textContent = 'Try “12.50 coffee” or “+2000 paycheck”. It fills in the fields below.'; $('quick').hidden = false; setTimeout(function () { $('qSmart').focus(); }, 30);
   }
