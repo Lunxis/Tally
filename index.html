@@ -446,8 +446,8 @@ body.arranging .rowdrag { opacity: .55; outline-style: solid; }
 .ctbl input { width: 5.2rem; text-align: right; font: inherit; }
 .ctbl .neg { color: var(--bad); font-weight: 600; }
 .ctbl .pos { color: var(--good, inherit); }
-.ctbl .gbar { height: 4px; border-radius: 2px; background: var(--line); margin-top: 3px; overflow: hidden; }
-.ctbl .gbar i { display: block; height: 100%; background: var(--accent, #3b82f6); }
+.gbar, .ctbl .gbar { height: 4px; border-radius: 2px; background: var(--line); margin-top: 3px; overflow: hidden; }
+.gbar i, .ctbl .gbar i { display: block; height: 100%; background: var(--accent, #3b82f6); }
 #mvForm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 #mvForm select, #mvForm input { font: inherit; min-width: 0; }
 .cgrp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
@@ -1218,11 +1218,12 @@ body.lay-minimal .wkrow { display: none; }
 
 
       <section class="panel" data-pid="b-cats">
-        <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catViewBtn">Table view</button><button type="button" class="linkbtn" id="catAlloc">Allocate</button><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
+        <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catAlloc">Allocate</button><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
         <div class="sgbox" id="sgBox" hidden></div>
-        <div class="alloc-top"><div><div class="label">Available to budget</div><div class="v num" id="allocLeft"></div></div><div class="alloc-sub" id="allocSub"></div></div>
+        <div class="alloc-top" hidden><div><div class="label">Available to budget</div><div class="v num" id="allocLeft"></div></div><div class="alloc-sub" id="allocSub"></div></div>
+        <div id="catTop"></div>
         <div id="cats"></div>
-        <div id="catTbl" hidden></div>
+        <div id="catMove"></div>
         <form id="cgForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" novalidate><input id="cgIn" maxlength="20" placeholder="New group (Bills, Fun, Savings)" autocomplete="off" aria-label="New group name" style="flex:1;min-width:9rem"><button class="chip" type="submit">+ Group</button><button class="chip" type="button" id="cgSheet" hidden>Use my sheet's groups</button></form>
         <form id="catForm" class="grid" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)" novalidate>
           <div class="field"><label class="label" for="cName">New category</label><input id="cName" placeholder="Pets" maxlength="28" autocomplete="off"></div>
@@ -1457,7 +1458,7 @@ body.lay-minimal .wkrow { display: none; }
       </section>
       <section class="panel" data-pid="l-led">
         <header><h2>Ledger</h2><span style="display:flex;gap:12px;align-items:center"><button type="button" class="chip" id="ledEditBtn" aria-pressed="false">Edit</button><button type="button" class="chip" id="selModeBtn" aria-pressed="false">Select</button><button type="button" class="chip" id="rcptGalBtn" aria-pressed="false">Receipts</button><span class="label" id="txCount"></span></span></header>
-        <div class="chips" id="ledgerFilter" role="group" aria-label="Filter the ledger"><button type="button" class="chip on" id="fAll" data-f="all" aria-pressed="true">All</button><button type="button" class="chip" id="fPending" data-f="pending" aria-pressed="false">Pending</button><button type="button" class="chip" id="fApproved" data-f="approved" aria-pressed="false">Approved</button></div>
+        <div class="chips" id="ledgerFilter" role="group" aria-label="Filter the ledger"><button type="button" class="chip on" id="fAll" data-f="all" aria-pressed="true">All</button><button type="button" class="chip" id="fPending" data-f="pending" aria-pressed="false">Pending</button><button type="button" class="chip" id="fApproved" data-f="approved" aria-pressed="false">Approved</button><button type="button" class="chip" id="fHideMoves" aria-pressed="false">Hide category moves</button></div>
         <div class="sortrow"><label class="label" for="ledgerSort">Sort by</label><select id="ledgerSort"><option value="date-new">Date, newest first</option><option value="date-old">Date, oldest first</option><option value="amt-high">Amount, high to low</option><option value="amt-low">Amount, low to high</option><option value="name">Note, A to Z</option></select></div>
         <div class="sortrow" style="margin-top:8px"><label class="label" for="ledgerQ">Search</label><input id="ledgerQ" type="search" placeholder="Note, category or date (dec 14)" autocomplete="off" maxlength="40"></div>
         <div class="sortrow" style="margin-top:8px"><label class="label" for="ledgerCat">Category</label><select id="ledgerCat"></select></div>
@@ -1848,6 +1849,7 @@ body.lay-minimal .wkrow { display: none; }
 
   var now = new Date();
   var view = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+  try { var svw = JSON.parse(localStorage.getItem('tally.view') || 'null'); if (svw && /^\d{4}-\d{2}$/.test(svw.v) && Date.now() - svw.t < 6 * 3600 * 1000) view = svw.v; } catch (e) { }
   var todayStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
 
   function sampleAccounts() {
@@ -2280,7 +2282,7 @@ body.lay-minimal .wkrow { display: none; }
     $('allocSub').textContent = money0.format(EV.money) + ' in cash and savings, ' + money0.format(EV.held) + ' already in categories' + (EV.over > 0.004 ? ' (over by ' + money0.format(EV.over) + ')' : '') + '.';
 
     // categories
-    var h = '', rowsH = [], carry = computeCarry(view); lastByCat = byCat; effLim = {};
+    var h = '', rowsH = [], carry = computeCarry(view), EN = envState(view); lastByCat = byCat; effLim = {};
     state.cats.forEach(function (c, i) {
       var cl0 = carry.lim[c.id] || 0, lim = c.limit + cl0 + moveNet(c.id, view); effLim[c.id] = lim;
       var v = byCat[c.id] || 0, pct = lim > 0 ? v / lim : (v > 0 ? 2 : 0);
@@ -2291,7 +2293,7 @@ body.lay-minimal .wkrow { display: none; }
       var RR = 27, RC = 2 * Math.PI * RR, ring = '<span class="catring ' + cls + '" aria-label="' + (lim > 0 ? Math.round(pct * 100) + '% of the limit used' : 'No limit') + '"><svg viewBox="0 0 64 64" width="64" height="64"><circle class="trk" cx="32" cy="32" r="' + RR + '"/><circle class="arc" cx="32" cy="32" r="' + RR + '" stroke-dasharray="' + RC.toFixed(2) + '" stroke-dashoffset="' + (RC * (1 - Math.min(1, pct))).toFixed(2) + '"/></svg><b>' + (lim > 0 ? Math.round(pct * 100) + '%' : '&ndash;') + '</b></span>';
       rowsH.push({ g: c.grp || '', v: v, lim: c.limit, html: '<div class="cat">' + ring + '<div class="catbody"><div class="row"><span class="name"><i style="background:' + COLORS[i % COLORS.length] + '"></i>' + catIcon(c.name) + (editingCat === c.id ? catEditHtml(c) : esc(c.name)) + (cl0 > 0.004 ? ' <span class="tagchip" title="Unspent money rolled over from earlier months">+' + money0.format(cl0) + ' carried</span>' : '') + '</span>' +
         '<span class="amt"><span class="num">' + money.format(v) + '</span> of <span class="num limtxt">' + money.format(c.limit) + '</span><input class="num limit" data-id="' + c.id + '" type="number" min="0" step="1" value="' + c.limit + '" aria-label="Monthly limit for ' + esc(c.name) + '"></span></div>' +
-        '<div class="allocrow"><span>Allocated <b class="num">' + money.format(al0) + '</b></span><span>Remaining <b class="num ' + remCls + '">' + money.format(rem) + '</b></span></div>' + wk7Html(c.id, COLORS[i % COLORS.length]) +
+        '<div class="allocrow"><span>Budgeted <b class="num">' + money.format(EN.bud[c.id] || 0) + '</b></span><span>Available <b class="num ' + ((EN.cum[c.id] || 0) < -0.004 ? 'neg' : ((EN.cum[c.id] || 0) > 0.004 ? 'pos' : 'zero')) + '">' + money.format(EN.cum[c.id] || 0) + '</b></span><span><label for="gl-' + c.id + '">Goal</label> <input class="tbg num" id="gl-' + c.id + '" data-id="' + c.id + '" type="number" min="0" step="1" value="' + (c.goal > 0 ? c.goal : '') + '" placeholder="none" style="width:5rem" aria-label="Goal for ' + esc(c.name) + '"></span></div>' + (c.goal > 0 ? '<div class="gbar"><i style="width:' + Math.round(Math.max(0, Math.min(1, (EN.cum[c.id] || 0) / c.goal)) * 100) + '%"></i></div>' : '') + wk7Html(c.id, COLORS[i % COLORS.length]) +
         '<div class="foot"><span class="pill ' + cls + '">' + status + '</span><span><span class="num">' + (lim - v >= 0 ? money.format(lim - v) + ' left' : '') + '</span> ' +
         (grpSel(c) + '<button class="linkbtn rencat" data-id="' + c.id + '" type="button">Rename</button> <button class="linkbtn delcat" data-id="' + c.id + '" type="button"' + (used ? ' disabled title="Delete its transactions first"' : '') + '>Remove</button>') + '</span></div></div></div>' });
     });
@@ -2333,7 +2335,7 @@ body.lay-minimal .wkrow { display: none; }
     setHeat(shown);
     var items = shown.map(function (t) { return { key: entryKey(state.tx, t), date: t.date, amt: t.amt, net: t.type === 'income' ? t.amt : -t.amt, label: t.desc || '', html: txRow(t) }; });
     if (ledgerFilter !== 'pending') xfersNow.filter(ledgerPassX).forEach(function (x) { items.push({ key: entryKey(state.transfers, x) + 0.5, date: x.date, amt: x.amt, label: x.note || 'Transfer', html: xferRow(x) }); });
-    if (ledgerFilter !== 'pending') state.allocs.filter(function (a) { return inScope(a.date) && ledgerPassA(a); }).forEach(function (a) { items.push({ key: entryKey(state.allocs, a) + 0.7, date: a.date, amt: a.amt, label: a.note || 'Allocation', html: allocRow(a) }); });
+    if (ledgerFilter !== 'pending' && !state.settings.hideAllocs) state.allocs.filter(function (a) { return inScope(a.date) && ledgerPassA(a); }).forEach(function (a) { items.push({ key: entryKey(state.allocs, a) + 0.7, date: a.date, amt: a.amt, label: a.note || 'Allocation', html: allocRow(a) }); });
     items.sort(sortFn(ledgerSort));
     $('txCount').textContent = items.length + (items.length === 1 ? ' entry' : ' entries');
     var grouped = ledgerSort === 'date-new' || ledgerSort === 'date-old', dayNet = {};
@@ -2348,8 +2350,10 @@ body.lay-minimal .wkrow { display: none; }
     renderChart();
     if (typeof renderCalendar === 'function' && !$('pageCalendar').hidden) renderCalendar();
     if (typeof renderDashboard === 'function' && !$('pageDashboard').hidden) renderDashboard();
+    var hm = $('fHideMoves'); if (hm) { hm.classList.toggle('on', !!state.settings.hideAllocs); hm.setAttribute('aria-pressed', state.settings.hideAllocs ? 'true' : 'false'); hm.textContent = state.settings.hideAllocs ? 'Show category moves' : 'Hide category moves'; }
     var dateIn = $('tDate');
     if (!dateIn.dataset.touched) dateIn.value = todayStr.slice(0, 7) === view ? todayStr : view + '-01';
+    try { localStorage.setItem('tally.view', JSON.stringify({ v: view, t: Date.now() })); if (dateIn.dataset.touched) localStorage.setItem('tally.tdate', JSON.stringify({ d: dateIn.value, t: Date.now() })); else localStorage.removeItem('tally.tdate'); } catch (e) { }
     extraRender();
   }
 
@@ -2362,6 +2366,7 @@ body.lay-minimal .wkrow { display: none; }
   $('prev').onclick = function () { view = shift(view, -1); $('tDate').dataset.touched = ''; render(); };
   $('next').onclick = function () { view = shift(view, 1); $('tDate').dataset.touched = ''; render(); };
   $('tDate').addEventListener('input', function () { this.dataset.touched = '1'; });
+  try { var std = JSON.parse(localStorage.getItem('tally.tdate') || 'null'); if (std && /^\d{4}-\d{2}-\d{2}$/.test(std.d) && Date.now() - std.t < 6 * 3600 * 1000 && std.d.slice(0, 7) === view) { $('tDate').value = std.d; $('tDate').dataset.touched = '1'; } } catch (e) { }
 
   function setType() {
     var al = $('tAlloc').checked;
@@ -3033,6 +3038,7 @@ body.lay-minimal .wkrow { display: none; }
     save(); render();
   });
   $('ledgerFilter').addEventListener('click', function (e) {
+    if (e.target.closest('#fHideMoves')) { state.settings.hideAllocs = !state.settings.hideAllocs; save(); render(); return; }
     var b = e.target.closest('button[data-f]'); if (!b) return;
     ledgerFilter = b.dataset.f; render();
   });
@@ -5717,10 +5723,7 @@ body.lay-minimal .wkrow { display: none; }
   }
   function ev(v) { return '<span class="' + (v < -0.004 ? 'neg' : (v > 0.004 ? 'pos' : '')) + '">' + money.format(v) + '</span>'; }
   function renderCatTable() {
-    var on = state.settings.catView === 'table', box = $('catTbl');
-    $('cats').hidden = on; box.hidden = !on; $('catViewBtn').textContent = on ? 'Card view' : 'Table view';
-    if (!on) return;
-    var E = envState(view), h = '', neg = 0, tg = 0;
+    var E = envState(view), h = '', neg = 0;
     state.cats.forEach(function (c) { if (E.cum[c.id] < -0.004) neg++; });
     var issues = [];
     if (E.over > 0.004) issues.push('You have put ' + money.format(E.over) + ' more into categories than the positive balances in your accounts.');
@@ -5729,39 +5732,24 @@ body.lay-minimal .wkrow { display: none; }
     if (E.noAcct) issues.push(E.noAcct + (E.noAcct === 1 ? ' entry has' : ' entries have') + ' no account.');
     h += '<div class="ctop"><div><div class="label">Cash and savings</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
     h += '<div class="ccheck ' + (issues.length ? 'bad' : 'ok') + '" role="status"><b>' + (issues.length ? 'Needs attention' : 'Everything adds up') + '</b>' + (issues.length ? '<ul>' + issues.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : ' Your accounts match what is in your categories.') + '</div>';
-    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><button type="button" class="chip" id="tbFund">Fund my targets</button><label class="smallnote" style="display:flex;gap:6px;align-items:center;margin:0">Count from <input type="month" id="tbFrom" value="' + envFrom() + '" aria-label="Count from month"></label></div>';
-    var rowsOf = function (list) {
-      return list.map(function (c) {
-        var cum = E.cum[c.id], gl = c.goal > 0 ? Math.max(0, Math.min(1, cum / c.goal)) : 0;
-        return '<tr><td>' + esc(c.name) + (c.goal > 0 ? '<div class="gbar" title="' + Math.round(gl * 100) + '% of goal"><i style="width:' + Math.round(gl * 100) + '%"></i></div>' : '') + '</td><td class="num">' + ev(cum) + '</td><td class="num">' + money.format(E.act[c.id]) + '</td><td class="num">' + money.format(E.bud[c.id]) + '</td><td><input class="tbt num" data-id="' + c.id + '" type="number" min="0" step="1" value="' + (c.limit || 0) + '" aria-label="Target for ' + esc(c.name) + '"></td><td><input class="tbg num" data-id="' + c.id + '" type="number" min="0" step="1" value="' + (c.goal > 0 ? c.goal : '') + '" placeholder="none" aria-label="Goal for ' + esc(c.name) + '"></td></tr>';
-      }).join('');
-    };
-    var body = '';
-    if (!state.catGroups.length) body = rowsOf(state.cats);
-    else alOrder().forEach(function (g) {
-      var sum = function (o) { return g.cats.reduce(function (a, c) { return a + (o[c.id] || 0); }, 0); }, shut = !!state.catShut[g.g];
-      var tgt = g.cats.reduce(function (a, c) { return a + (c.limit || 0); }, 0);
-      body += '<tr class="cgh"><td><button type="button" class="tbtog" data-g="' + esc(g.g) + '" aria-expanded="' + (!shut) + '">' + (shut ? '\u25B8 ' : '\u25BE ') + (g.g ? esc(g.g) : 'No group') + '</button></td><td class="num">' + money.format(sum(E.cum)) + '</td><td class="num">' + money.format(sum(E.act)) + '</td><td class="num">' + money.format(sum(E.bud)) + '</td><td class="num">' + money.format(tgt) + '</td><td></td></tr>' + (shut ? '' : rowsOf(g.cats));
-    });
-    h += '<div class="ctbl-wrap"><table class="ctbl"><thead><tr><th scope="col">Category</th><th scope="col">Available</th><th scope="col">Activity</th><th scope="col">Budgeted</th><th scope="col">Target</th><th scope="col">Goal</th></tr></thead><tbody>' + (body || '<tr><td colspan="6">No categories yet.</td></tr>') + '</tbody></table></div>';
-    var opts = function (pool) { return (pool ? '<option value="">Available to budget</option>' : '') + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }); };
-    h += '<form id="mvForm" novalidate><b style="font-size:0.86rem">Move money</b><select id="mvFrom" aria-label="From">' + opts(true) + '</select><span aria-hidden="true">to</span><select id="mvTo" aria-label="To">' + opts(true) + '</select><input id="mvAmt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount" aria-label="Amount" style="width:6.5rem"><button class="chip" type="submit">Move</button><span class="error" id="mvErr" role="alert"></span></form>';
-    h += '<p class="smallnote">Available is what is left in each category from the month you count from, including earlier months. Budgeted and Activity are for ' + monthName(view) + '. Target is the monthly amount you plan for the category. A goal is a total to save up to.</p>';
-    box.innerHTML = h;
-    var fs = $('mvFrom'); if (fs) fs.selectedIndex = 0; var ts = $('mvTo'); if (ts && ts.options.length > 1) ts.selectedIndex = 1;
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button type="button" class="chip" id="tbFund">Fund my targets</button><label class="smallnote" style="display:flex;gap:6px;align-items:center;margin:0">Count from <input type="month" id="tbFrom" value="' + envFrom() + '" aria-label="Count from month"></label></div>';
+    $('catTop').innerHTML = h;
+    var opts = function () { return '<option value="">Available to budget</option>' + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }); };
+    var keepF = $('mvFrom') ? $('mvFrom').value : '', keepT = $('mvTo') ? $('mvTo').value : null;
+    $('catMove').innerHTML = '<form id="mvForm" novalidate><b style="font-size:0.86rem">Move money</b><select id="mvFrom" aria-label="From">' + opts() + '</select><span aria-hidden="true">to</span><select id="mvTo" aria-label="To">' + opts() + '</select><input id="mvAmt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount" aria-label="Amount" style="width:6.5rem"><button class="chip" type="submit">Move</button><span class="error" id="mvErr" role="alert"></span></form><p class="smallnote">Available is what is left in a category from the month you count from, including earlier months. Budgeted is for ' + monthName(view) + '. Target is the monthly amount you plan. A goal is a total to save up to.</p>';
+    var fs = $('mvFrom'), ts = $('mvTo'); fs.value = keepF && catIndex(keepF) > -1 ? keepF : ''; if (ts.options.length > 1) ts.selectedIndex = keepT && catIndex(keepT) > -1 ? [].map.call(ts.options, function (o) { return o.value; }).indexOf(keepT) : 1;
   }
-  $('catViewBtn').addEventListener('click', function () { state.settings.catView = state.settings.catView === 'table' ? 'cards' : 'table'; save(); render(); });
-  $('catTbl').addEventListener('change', function (e) {
+  $('catTop').addEventListener('change', function (e) {  if (e.target.id === 'tbFrom') { if (e.target.value) { state.settings.envFrom = e.target.value; save(); render(); } } });
+  $('cats').addEventListener('change', function (e) {
     var t = e.target, i = catIndex(t.dataset && t.dataset.id);
     if (t.classList.contains('tbt') && i > -1) { var v = parseFloat(t.value); state.cats[i].limit = v >= 0 ? Math.round(v) : 0; save(); render(); }
     else if (t.classList.contains('tbg') && i > -1) { var g = parseFloat(t.value); if (g > 0) state.cats[i].goal = Math.round(g); else delete state.cats[i].goal; save(); render(); }
     else if (t.id === 'tbFrom') { if (t.value) { state.settings.envFrom = t.value; save(); render(); } }
   });
-  $('catTbl').addEventListener('click', function (e) {
-    var g = e.target.closest('.tbtog'); if (g) { var k = g.dataset.g; if (state.catShut[k]) delete state.catShut[k]; else state.catShut[k] = 1; save(); render(); return; }
+  $('catTop').addEventListener('click', function (e) {
     if (e.target.id === 'tbFund') { var E = envState(view); openAlloc(Math.max(0, E.atb), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true, '', 'Fund my targets'); }
   });
-  $('catTbl').addEventListener('submit', function (e) {
+  $('catMove').addEventListener('submit', function (e) {
     if (e.target.id !== 'mvForm') return; e.preventDefault();
     var f = $('mvFrom').value, to = $('mvTo').value, amt = Math.round((parseFloat($('mvAmt').value) || 0) * 100) / 100, err = '';
     if (!(amt > 0)) err = 'Enter an amount greater than zero.'; else if (f === to) err = 'Choose two different places.';
