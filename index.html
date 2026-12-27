@@ -2277,7 +2277,7 @@ body.lay-minimal .wkrow { display: none; }
     function allocOf(c) { return state.allocs.reduce(function (s, a) { return a.cat === c.id && a.date.slice(0, 7) === view ? s + a.amt : s; }, 0); }
     var allocated = state.cats.reduce(function (s, c) { return s + allocOf(c); }, 0), left2 = income - allocated;
     var EV = envState(view), atb = EV.atb, al = $('allocLeft'); al.textContent = money.format(atb); al.className = 'v num ' + (Math.abs(atb) < 0.005 ? 'zero' : (atb < 0 ? 'neg' : 'pos'));
-    $('allocSub').textContent = money0.format(EV.money) + ' in your accounts, ' + money0.format(EV.held) + ' already in categories' + (atb < 0 ? ' (over by ' + money0.format(-atb) + ')' : '') + '.';
+    $('allocSub').textContent = money0.format(EV.money) + ' in cash and savings, ' + money0.format(EV.held) + ' already in categories' + (atb < 0 ? ' (over by ' + money0.format(-atb) + ')' : '') + '.';
 
     // categories
     var h = '', rowsH = [], carry = computeCarry(view); lastByCat = byCat; effLim = {};
@@ -2689,8 +2689,9 @@ body.lay-minimal .wkrow { display: none; }
     state.accounts.forEach(function (a) { if (a.type === 'Credit card') cards += a.balance; else assets += a.balance; });
     var owed = state.debts.reduce(function (s, d) { return s + (d.acct && accById(d.acct) ? 0 : d.balance); }, 0);
     var net = assets - cards - owed + invTotal();
-    $('accAssets').textContent = money.format(assets);
-    $('accAssets').className = 'v num ' + (Math.abs(assets) < 0.005 ? 'zero' : (assets < 0 ? 'neg' : 'pos'));
+    var cashOnly = cashTotal();
+    $('accAssets').textContent = money.format(cashOnly);
+    $('accAssets').className = 'v num ' + (Math.abs(cashOnly) < 0.005 ? 'zero' : (cashOnly < 0 ? 'neg' : 'pos'));
     $('accCards').textContent = money.format(cards);
     $('accCards').className = 'v num ' + (Math.abs(cards) < 0.005 ? 'zero' : 'neg');
     net += (state.ious || []).filter(function (q) { return !q.settled; }).reduce(function (q, x) { return q + (x.dir === 'owed' ? x.amt : -x.amt); }, 0);
@@ -5692,6 +5693,12 @@ body.lay-minimal .wkrow { display: none; }
   // ---- edit buttons (categories, goals, debts, transfers) ----
   var editingCat = null, editingGoal = null, editingDebt = null, editingXfer = null;
   // ---- envelope table (like the Aspire budget sheet) ----
+  // cash and savings you can budget: every balance, positive or negative, but no cards, loans or investments
+  function cashTotal() {
+    var debtAcct = {}, t = 0; state.debts.forEach(function (d) { if (d.acct) debtAcct[d.acct] = 1; });
+    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment') return; t += a.balance; });
+    return Math.round(t * 100) / 100;
+  }
   function envFrom() { return state.settings.envFrom || todayStr.slice(0, 7); }
   function envState(mk) {
     var from = envFrom(), cum = {}, bud = {}, act = {}, cash = 0, cards = 0, noCat = 0, noAcct = 0;
@@ -5702,8 +5709,7 @@ body.lay-minimal .wkrow { display: none; }
       if (t.type === 'expense') { if (!t.cat) noCat++; else if (cum[t.cat] !== undefined) { cum[t.cat] -= t.amt; if (k === mk) act[t.cat] -= t.amt; } }
       if (!t.acct && t.status !== 'pending') noAcct++;
     });
-    var debtAcct = {}; state.debts.forEach(function (d) { if (d.acct) debtAcct[d.acct] = 1; });
-    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment' || !(a.balance > 0)) return; cash += a.balance; });
+    cash = cashTotal();
     var held = 0; state.cats.forEach(function (c) { held += cum[c.id]; });
     var money = Math.round(cash * 100) / 100;
     return { cum: cum, bud: bud, act: act, money: money, held: Math.round(held * 100) / 100, atb: Math.round((money - held) * 100) / 100, noCat: noCat, noAcct: noAcct };
@@ -5720,7 +5726,7 @@ body.lay-minimal .wkrow { display: none; }
     if (neg) issues.push(neg + (neg === 1 ? ' category is' : ' categories are') + ' overspent.');
     if (E.noCat) issues.push(E.noCat + (E.noCat === 1 ? ' expense has' : ' expenses have') + ' no category.');
     if (E.noAcct) issues.push(E.noAcct + (E.noAcct === 1 ? ' entry has' : ' entries have') + ' no account.');
-    h += '<div class="ctop"><div><div class="label">Cash in accounts</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
+    h += '<div class="ctop"><div><div class="label">Cash and savings</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
     h += '<div class="ccheck ' + (issues.length ? 'bad' : 'ok') + '" role="status"><b>' + (issues.length ? 'Needs attention' : 'Everything adds up') + '</b>' + (issues.length ? '<ul>' + issues.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : ' Your accounts match what is in your categories.') + '</div>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><button type="button" class="chip" id="tbFund">Fund my targets</button><label class="smallnote" style="display:flex;gap:6px;align-items:center;margin:0">Count from <input type="month" id="tbFrom" value="' + envFrom() + '" aria-label="Count from month"></label></div>';
     var rowsOf = function (list) {
