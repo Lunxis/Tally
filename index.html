@@ -104,6 +104,18 @@ header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center
 .calgrid .more { font-size: 0.68rem; color: var(--muted); }
 .agrow { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); align-items: baseline; }
 .agrow .d { color: var(--muted); font-size: 0.85rem; }
+.evform { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 10px; margin-top: 12px; align-items: end; }
+.evbtns { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.evclear { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+#evClearRow[hidden], #evCancel[hidden], #evClearBtn[hidden] { display: none !important; }
+.calgrid .ev.event { background: var(--accent-bg, var(--line)); color: var(--accent); cursor: pointer; }
+.agrow .agact { display: inline-flex; gap: 8px; align-items: baseline; flex-wrap: wrap; justify-content: flex-end; }
+.inspane[hidden], .reppane[hidden], #insAskTab[hidden] { display: none !important; }
+#txList.short:not(.ledediting):not(.selmode) .tx[data-tid]:not(.open) .t small { display: none; }
+#txList.short:not(.ledediting):not(.selmode) .tx[data-tid]:not(.open) .status.approved { display: none; }
+#txList.short:not(.selmode) .tx[data-tid] { cursor: pointer; }
+#txList.short:not(.ledediting):not(.selmode) .tx[data-tid]:not(.open) { padding-block: 7px; }
+.ledfilt { margin: 8px 0; } .ledfilt > summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; padding: 4px 0; }
 .agrow small { color: var(--muted); display: block; }
 .billrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .dbtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -296,6 +308,11 @@ form.grid .full { grid-column: 1 / -1; }
 .empty { color: var(--muted); padding: 8px 0; }
 footer.note { color: var(--muted); font-size: 0.8rem; }
 
+.colbtn { background: none; border: 0; padding: 0 6px 0 0; margin: 0; cursor: pointer; color: var(--muted); font-size: 0.9rem; line-height: 1; transition: transform .15s; }
+.colp.colopen > header .colbtn { transform: rotate(90deg); }
+.colp:not(.colopen) > *:not(header):not(.rzh):not(.mvsel) { display: none !important; }
+.colp:not(.colopen) > header { margin-bottom: 0; }
+.colp > header h2, .colp > header h3 { cursor: pointer; }
 .subsec { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
 .subsec > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
 .subsec h3 { font-size: 1rem; font-weight: 700; }
@@ -1152,6 +1169,16 @@ body.lay-minimal .wkrow { display: none; }
           <div><div class="label">Net worth</div><div class="v num" id="accNet"></div></div>
         </div>
         <div id="accounts"></div>
+        <details id="cashDet" class="ledfilt"><summary>Count cash and coins <span class="label" id="ccSub"></span></summary>
+        <div class="label">Bills</div><div class="ccgrid" id="ccBills"></div>
+        <div class="label">Coins</div><div class="ccgrid" id="ccCoins"></div>
+        <div class="field" style="max-width:16rem"><label class="label" for="ccOther">Other cash, like a coin jar (<span class="cursym">$</span>)</label><input id="ccOther" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div class="cctotal" style="margin-top:10px"><span>Cash counted</span><span class="big" id="ccTotal"></span></div>
+        <div id="ccCmp" style="margin-top:10px"></div>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;cursor:pointer"><input type="checkbox" id="ccAuto" style="margin-top:3px"><span>Keep my Cash account and the Ledger in step with my count<small style="display:block;color:var(--muted)">Adding or removing a bill, coin or the jar changes the Cash account and adds one "Cash adjustment" line a day to the Ledger. Saving a count also sets the account to match it.</small></span></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary small" type="button" id="ccSave">Save this count</button><button class="chip" type="button" id="ccClear">Clear counts</button></div>
+        <div id="ccHist"></div>
+        </details>
         <form id="accForm" class="grid" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)" novalidate>
           <div class="field"><label class="label" for="aName">New account</label><input id="aName" placeholder="Everyday checking" maxlength="28" autocomplete="off"></div>
           <div class="field"><label class="label" for="aType">Type</label><select id="aType"><option>Checking</option><option>Savings</option><option>Cash</option><option>Investment</option></select></div>
@@ -1218,7 +1245,7 @@ body.lay-minimal .wkrow { display: none; }
 
 
       <section class="panel" data-pid="b-cats">
-        <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catAlloc">Allocate</button><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
+        <header><h2>Categories</h2><span class="label">Spent / monthly limit</span><button type="button" class="linkbtn" id="catAlloc" hidden style="display:none">Allocate</button><button type="button" class="linkbtn" id="catSuggest">Suggest limits</button><button type="button" class="linkbtn" id="catEditAll">Edit</button></header>
         <div class="sgbox" id="sgBox" hidden></div>
         <div class="alloc-top" hidden><div><div class="label">Available to budget</div><div class="v num" id="allocLeft"></div></div><div class="alloc-sub" id="allocSub"></div></div>
         <div id="catTop"></div>
@@ -1300,17 +1327,6 @@ body.lay-minimal .wkrow { display: none; }
         </form>
         <div id="chList"></div>
         </section>
-        <section class="panel" data-pid="b-plan"><header><h2>What if?</h2><span class="label" id="wfSub"></span></header>
-        <form id="wfForm" class="grid" novalidate>
-          <div class="field"><label class="label" for="wfKind">What changes</label><select id="wfKind"><option value="cost">A new or higher cost</option><option value="inc">Income goes up</option><option value="cut">I spend less</option><option value="dec">Income goes down</option></select></div>
-          <div class="field"><label class="label" for="wfName">Name (optional)</label><input id="wfName" maxlength="40" placeholder="Rent increase" autocomplete="off"></div>
-          <div class="field"><label class="label" for="wfAmt">Amount</label><input id="wfAmt" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="150"></div>
-          <div class="field"><label class="label" for="wfPer">How often</label><select id="wfPer"><option value="month">Every month</option><option value="paycheck">Every paycheck (2 weeks)</option><option value="week">Every week</option><option value="year">Every year</option><option value="once">One time</option></select></div>
-          <div class="full"><button class="primary small" type="submit">Add to plan</button> <button class="linkbtn" type="button" id="wfClear">Clear plan</button></div>
-        </form>
-        <div id="wfList"></div>
-        <div id="wfOut"></div>
-        </section>
         <section class="panel" data-pid="b-hours"><header><h2>Hours and pay</h2><span class="label" id="hrSub"></span></header>
         <div id="hrSetup"><details id="hrDet"><summary style="cursor:pointer">Pay settings <span class="label" id="hrSum"></span></summary>
           <div class="grid" style="margin-top:8px">
@@ -1387,16 +1403,6 @@ body.lay-minimal .wkrow { display: none; }
           </div>
           <textarea id="hrTsOut" rows="9" readonly hidden aria-label="Timesheet text"></textarea></details>
         </section>
-        <section class="panel" data-pid="b-cash"><header><h2>Cash and coins</h2><span class="label" id="ccSub"></span></header>
-        <div class="label">Bills</div><div class="ccgrid" id="ccBills"></div>
-        <div class="label">Coins</div><div class="ccgrid" id="ccCoins"></div>
-        <div class="field" style="max-width:16rem"><label class="label" for="ccOther">Other cash, like a coin jar (<span class="cursym">$</span>)</label><input id="ccOther" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
-        <div class="cctotal" style="margin-top:10px"><span>Cash counted</span><span class="big" id="ccTotal"></span></div>
-        <div id="ccCmp" style="margin-top:10px"></div>
-        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;cursor:pointer"><input type="checkbox" id="ccAuto" style="margin-top:3px"><span>Update my Cash account when I save a count<small style="display:block;color:var(--muted)">The account is set to your count and the difference is added to the Ledger as an adjustment.</small></span></label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary small" type="button" id="ccSave">Save this count</button><button class="chip" type="button" id="ccClear">Clear counts</button></div>
-        <div id="ccHist"></div>
-        </section>
 
 
     </div>
@@ -1459,6 +1465,8 @@ body.lay-minimal .wkrow { display: none; }
       <section class="panel" data-pid="l-led">
         <header><h2>Ledger</h2><span style="display:flex;gap:12px;align-items:center"><button type="button" class="chip" id="ledEditBtn" aria-pressed="false">Edit</button><button type="button" class="chip" id="selModeBtn" aria-pressed="false">Select</button><button type="button" class="chip" id="rcptGalBtn" aria-pressed="false">Receipts</button><span class="label" id="txCount"></span></span></header>
         <div class="chips" id="ledgerFilter" role="group" aria-label="Filter the ledger"><button type="button" class="chip on" id="fAll" data-f="all" aria-pressed="true">All</button><button type="button" class="chip" id="fPending" data-f="pending" aria-pressed="false">Pending</button><button type="button" class="chip" id="fApproved" data-f="approved" aria-pressed="false">Approved</button><button type="button" class="chip" id="fHideMoves" aria-pressed="false">Hide category moves</button></div>
+        <details id="ledFilt" class="ledfilt"><summary>Sort and filter</summary>
+        <label class="chk" style="margin:6px 0 8px"><input type="checkbox" id="ledShort"> Short rows (tap an entry to see its details)</label>
         <div class="sortrow"><label class="label" for="ledgerSort">Sort by</label><select id="ledgerSort"><option value="date-new">Date, newest first</option><option value="date-old">Date, oldest first</option><option value="amt-high">Amount, high to low</option><option value="amt-low">Amount, low to high</option><option value="name">Note, A to Z</option></select></div>
         <div class="sortrow" style="margin-top:8px"><label class="label" for="ledgerQ">Search</label><input id="ledgerQ" type="search" placeholder="Note, category or date (dec 14)" autocomplete="off" maxlength="40"></div>
         <div class="sortrow" style="margin-top:8px"><label class="label" for="ledgerCat">Category</label><select id="ledgerCat"></select></div>
@@ -1468,6 +1476,7 @@ body.lay-minimal .wkrow { display: none; }
         <div class="sortrow" id="viewRow" style="margin-top:8px;margin-bottom:8px;flex-wrap:wrap"><label class="label" for="viewSel">Views</label><select id="viewSel"></select><input id="viewName" maxlength="24" placeholder="Name this view" aria-label="View name"><button class="chip" id="viewSave" type="button">Save view</button><button class="linkbtn" id="viewDel" type="button">Delete</button></div>
         <div class="sortrow" id="ledgerWhoRow" hidden style="margin-top:8px;margin-bottom:8px"><label class="label" for="ledgerWho">Who</label><select id="ledgerWho"></select></div>
         <div class="sortrow" style="margin-top:8px;margin-bottom:8px"><label class="label" for="ledgerTag">Tag</label><select id="ledgerTag"></select></div>
+        </details>
         <div id="bulkBar" class="bulkbar" hidden></div>
         <div id="editBar" class="editbar"></div>
         <div id="txList"></div>
@@ -1610,17 +1619,10 @@ body.lay-minimal .wkrow { display: none; }
     <section class="panel wide" data-pid="d-alerts" id="dbAlertsPanel" aria-label="Heads up" hidden>
       <header><h2>Heads up</h2><span class="label" id="dbAlertCount"></span></header><div id="dbAlerts"></div>
     </section>
-    <section class="panel wide" data-pid="d-ask" id="askPanel" aria-label="Ask Claude about your budget" hidden>
-      <header><h2>Ask Claude</h2><button type="button" class="linkbtn" id="askClear" hidden>Clear chat</button></header>
-      <div class="askbox">
-        <div class="asklog" id="askLog" aria-live="polite"></div>
-        <div id="askChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-        <form class="askrow" id="askForm"><input id="askQ" type="text" maxlength="500" placeholder="Ask about your budget" aria-label="Your question" autocomplete="off"><button class="chip" type="submit" id="askGo">Ask</button></form>
-        <p class="smallnote" style="margin:0">Claude sees a summary of your budget (totals, categories, accounts, bills, goals and your latest entries) each time you ask. It can read but not change anything. Answers can be wrong, so double-check big decisions.</p>
-      </div>
-    </section>
-    <section class="panel wide" data-pid="d-advice" aria-label="Advice from your history">
-      <header><h2>Advice from your history</h2><span class="label" id="advSub"></span></header>
+    <section class="panel wide" data-pid="d-advice" aria-label="Insights">
+      <header><h2>Insights</h2><span class="label" id="advSub"></span></header>
+      <div class="chips" id="insTabs" role="group" aria-label="Insights view" style="margin-bottom:10px"><button type="button" class="chip on" data-t="adv" aria-pressed="true">Advice</button><button type="button" class="chip" data-t="plan" id="insPlanTab" aria-pressed="false">What if?</button><button type="button" class="chip" data-t="ask" id="insAskTab" aria-pressed="false" hidden>Ask Claude</button></div>
+      <div class="inspane" data-pane="adv">
       <div id="advBody"></div>
       <div id="advTry" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
         <div class="label" style="margin-bottom:6px">Can I afford a change?</div>
@@ -1633,6 +1635,26 @@ body.lay-minimal .wkrow { display: none; }
       </div>
       <details id="advDet" style="margin-top:8px" hidden><summary class="linkbtn" style="cursor:pointer">Month by month</summary><div style="overflow-x:auto" id="advTbl"></div></details>
       <p class="smallnote" style="margin:8px 0 0">Based only on the entries you have saved. Balance corrections (Cash and Reconcile adjustments) are left out. These are general tips, not financial advice.</p>
+    </div>
+      <div class="inspane" data-pane="plan" hidden><div class="label" id="wfSub"></div>
+        <form id="wfForm" class="grid" novalidate>
+          <div class="field"><label class="label" for="wfKind">What changes</label><select id="wfKind"><option value="cost">A new or higher cost</option><option value="inc">Income goes up</option><option value="cut">I spend less</option><option value="dec">Income goes down</option></select></div>
+          <div class="field"><label class="label" for="wfName">Name (optional)</label><input id="wfName" maxlength="40" placeholder="Rent increase" autocomplete="off"></div>
+          <div class="field"><label class="label" for="wfAmt">Amount</label><input id="wfAmt" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="150"></div>
+          <div class="field"><label class="label" for="wfPer">How often</label><select id="wfPer"><option value="month">Every month</option><option value="paycheck">Every paycheck (2 weeks)</option><option value="week">Every week</option><option value="year">Every year</option><option value="once">One time</option></select></div>
+          <div class="full"><button class="primary small" type="submit">Add to plan</button> <button class="linkbtn" type="button" id="wfClear">Clear plan</button></div>
+        </form>
+        <div id="wfList"></div>
+        <div id="wfOut"></div>
+        </div>
+      <div class="inspane" data-pane="ask" hidden><div style="text-align:right"><button type="button" class="linkbtn" id="askClear" hidden>Clear chat</button></div>
+      <div class="askbox">
+        <div class="asklog" id="askLog" aria-live="polite"></div>
+        <div id="askChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <form class="askrow" id="askForm"><input id="askQ" type="text" maxlength="500" placeholder="Ask about your budget" aria-label="Your question" autocomplete="off"><button class="chip" type="submit" id="askGo">Ask</button></form>
+        <p class="smallnote" style="margin:0">Claude sees a summary of your budget (totals, categories, accounts, bills, goals and your latest entries) each time you ask. It can read but not change anything. Answers can be wrong, so double-check big decisions.</p>
+      </div>
+    </div>
     </section>
     <section class="panel wide" data-pid="d-cal" aria-label="Calendar">
       <header><h2>Calendar</h2><a class="label" href="#calendar">Open calendar</a></header>
@@ -1749,11 +1771,21 @@ body.lay-minimal .wkrow { display: none; }
     <header><h2>Calendar</h2><span class="legend2"><span><i class="sw" style="background:var(--warn)"></i>Bill due</span></span></header>
     <div class="calwrap"><div class="calgrid" id="calGrid" role="grid" aria-label="Month calendar"></div></div>
     <p class="heatkey"><span>Less spending</span><i></i><i></i><i></i><i></i><span>More</span></p>
+    <form id="evForm" class="evform" novalidate>
+      <div class="field"><label class="label" for="evDate">Date</label><input id="evDate" type="date"></div>
+      <div class="field"><label class="label" for="evTitle">Event</label><input id="evTitle" maxlength="40" placeholder="Rent due, birthday, trip..."></div>
+      <div class="field"><label class="label" for="evAmt">Amount (optional)</label><input id="evAmt" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="evbtns"><button class="primary small" type="submit" id="evSave">Add to calendar</button><button class="linkbtn" type="button" id="evCancel" hidden>Cancel</button><button class="linkbtn" type="button" id="evClearBtn" hidden>Clear events</button><span class="error" id="evErr" role="alert"></span></div>
+    </form>
+    <div id="evClearRow" class="evclear" hidden></div>
+    <p class="note" style="margin:6px 0 0">Tap a day to fill in its date. Tap an event to edit it. Bills are edited in the list below or in Bills.</p>
     <div id="calAgenda"></div>
   </section>
 
   <section class="panel" data-pid="c-bills">
-    <header><h2>Bills</h2><span class="label">Due every month</span></header>
+    <header><h2>Bills and subscriptions</h2><span class="label">Repeating costs</span></header>
+    <div class="chips" id="repTabs" role="group" aria-label="Bills or subscriptions" style="margin-bottom:10px"><button type="button" class="chip on" data-t="bills" aria-pressed="true">Bills</button><button type="button" class="chip" data-t="subs" aria-pressed="false">Subscriptions</button></div>
+    <div class="reppane" data-pane="bills">
     <div class="dsum"><div><div class="label">Due this month</div><div class="v num" id="billTotal"></div></div><div><div class="label">Bills</div><div class="v num" id="billCount"></div></div></div>
     <div id="billStrip" class="bstrip" aria-label="Bills due in the next 14 days"></div>
     <div id="bills"></div>
@@ -1769,14 +1801,14 @@ body.lay-minimal .wkrow { display: none; }
       <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><button class="primary" type="submit">Add bill</button><span class="error" id="billErr" role="alert"></span></div>
     </form>
     <p class="smallnote">A bill due on the 31st falls on the last day of shorter months. Tap Mark paid when you pay a bill. That adds the expense to your ledger and updates the account it was paid with. Undo takes it back.</p>
-  </section>
-
-  <section class="panel" data-pid="c-subs" id="subsPanel" aria-label="Subscriptions and repeating costs">
-    <header><h2>Subscriptions and repeating costs</h2><span class="label">Bills and repeating entries</span></header>
+      </div>
+    <div class="reppane" data-pane="subs" hidden>
     <div class="dsum"><div><div class="label">Per month</div><div class="v num" id="subsMo"></div></div><div><div class="label">Per year</div><div class="v num" id="subsYr"></div></div><div><div class="label">Items</div><div class="v num" id="subsN"></div></div></div>
     <div id="subsList"></div>
     <p class="smallnote">Add or remove bills above. Repeating entries are managed in Transactions on the Budget page.</p>
+  </div>
   </section>
+
 
   </div>
 
@@ -1972,8 +2004,9 @@ body.lay-minimal .wkrow { display: none; }
       if (hist.last !== null && cmp(hist.last) !== cmp(js) && histKey(hist.last) !== histKey(js)) { hist.undo.push(hist.last); if (hist.undo.length > 15) hist.undo.shift(); hist.redo = []; if (Date.now() - lastUser < 1000) { try { localStorage.removeItem('tally-budget-fresh'); } catch (e) {} } }
     }
     hist.last = js; histBtns();
-    try { localStorage.setItem(KEY, js); } catch (e) {} if (onSaved && !suppressStamp) onSaved();
+    try { localStorage.setItem(KEY, js); saveWarned = false; } catch (e) { if (!saveWarned) { saveWarned = true; try { toast('This device is out of storage, so your latest change was not saved here. Download a backup in Settings.'); } catch (x) {} } } if (onSaved && !suppressStamp) onSaved();
   }
+  var saveWarned = false;
   function histGo(dir) {
     var from = dir < 0 ? hist.undo : hist.redo, to = dir < 0 ? hist.redo : hist.undo;
     if (!from.length) return;
@@ -2223,6 +2256,7 @@ body.lay-minimal .wkrow { display: none; }
     if (v.length < 8) { heatHi = heatMid = Infinity; return; }
     heatMid = v[Math.floor(v.length * 0.75)]; heatHi = v[Math.floor(v.length * 0.92)];
   }
+  var openRows = {};
   function txRow(t) {
       if (t.id === editingId) return editRow(t);
       var ci = catIndex(t.cat), d = new Date(t.date + 'T00:00:00');
@@ -2230,7 +2264,7 @@ body.lay-minimal .wkrow { display: none; }
       var ac = t.acct ? accById(t.acct) : null;
       var pend = t.status === 'pending';
       var sub = (t.type === 'income' ? 'Income' : (ci > -1 ? '<span class="cchip" style="--cc:' + COLORS[ci % COLORS.length] + '">' + catIcon(state.cats[ci].name) + esc(state.cats[ci].name) + '</span>' : 'Uncategorized')) + (ac ? ' · ' + acctDot(ac) + esc(ac.name) : '') + (t.fx ? ' · ' + t.fx.amt + ' ' + esc(t.fx.cur) : '') + (t.by ? ' · ' + esc(t.by) : '') + (t.splitId ? ' · split' : '') + (t.tags && t.tags.length ? t.tags.map(function (g) { return '<span class="tagchip">#' + esc(g) + '</span>'; }).join('') : '');
-      return '<div class="tx' + (selIds[t.id] ? ' picked' : '') + '" data-tid="' + t.id + '"><span class="d">' + ds + '</span><span class="t">' + '' + esc(t.desc || (t.type === 'income' ? 'Income' : 'Expense')) + '<small>' + sub + '</small><button class="status ' + (pend ? 'pending' : 'approved') + ' togstatus" data-id="' + t.id + '" type="button" aria-label="' + (pend ? 'Pending. Mark as approved' : 'Approved. Mark as pending') + '">' + (pend ? 'Pending' : 'Approved') + '</button></span>' +
+      return '<div class="tx' + (selIds[t.id] ? ' picked' : '') + (openRows[t.id] ? ' open' : '') + '" data-tid="' + t.id + '"><span class="d">' + ds + '</span><span class="t">' + '' + esc(t.desc || (t.type === 'income' ? 'Income' : 'Expense')) + '<small>' + sub + '</small><button class="status ' + (pend ? 'pending' : 'approved') + ' togstatus" data-id="' + t.id + '" type="button" aria-label="' + (pend ? 'Pending. Mark as approved' : 'Approved. Mark as pending') + '">' + (pend ? 'Pending' : 'Approved') + '</button></span>' +
         '<span class="a num ' + (t.type === 'income' || t.amt < 0 ? 'pos' : heatCls(t.amt)) + '">' + (t.type === 'income' || t.amt < 0 ? '+' : '−') + money.format(Math.abs(t.amt)) + '</span>' +
         '<span class="acts">' + (t.receipt ? '<button class="linkbtn viewrcpt" data-id="' + t.id + '" type="button">Receipt</button>' : '') + '<button class="linkbtn edit duptx" data-id="' + t.id + '" type="button" aria-label="Copy entry to today">Copy</button><button class="linkbtn edit edittx" data-id="' + t.id + '" type="button" aria-label="Edit entry">Edit</button>' +
         '<button class="linkbtn deltx" data-id="' + t.id + '" type="button" aria-label="Delete entry">Delete</button></span></div>';
@@ -2759,7 +2793,13 @@ body.lay-minimal .wkrow { display: none; }
       if (d.acct === b.dataset.id) return false;
       return !(gone && gone.type === 'Credit card' && !d.acct && d.kind === 'Credit card' && d.name.toLowerCase() === gone.name.toLowerCase());
     });
-    state.accounts = state.accounts.filter(function (a) { return a.id !== b.dataset.id; }); save(); renderAccounts();
+    var gid = b.dataset.id;
+    state.accounts = state.accounts.filter(function (a) { return a.id !== gid; });
+    state.tx.forEach(function (t) { if (t.acct === gid) { t.acct = ''; t.ad = 0; } });
+    state.bills.forEach(function (x) { if (x.acct === gid) x.acct = ''; });
+    state.goals.forEach(function (x) { if (x.acct === gid) x.acct = ''; });
+    (state.recurring || []).forEach(function (x) { if (x.acct === gid) x.acct = ''; });
+    save(); render(); toast('Account removed. Its entries now show no account. Undo brings it back.');
   });
   $('accForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -2771,7 +2811,7 @@ body.lay-minimal .wkrow { display: none; }
     $('accErr').textContent = err; if (err) return;
     state.accounts.push({ id: uid(), name: name, type: type, balance: bal, limit: 0, updated: todayStr });
     $('aName').value = ''; $('aBal').value = '';
-    save(); renderAccounts();
+    save(); render();
   });
 
   function renderTransfers() {
@@ -2989,7 +3029,7 @@ body.lay-minimal .wkrow { display: none; }
     else if (el.classList.contains('dapr')) d.apr = v;
     else if (el.classList.contains('dpay')) d.payment = v;
     else return;
-    save(); renderDebts();
+    save(); render();
   });
   $('debts').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -3009,7 +3049,7 @@ body.lay-minimal .wkrow { display: none; }
   });
   $('debts').addEventListener('click', function (e) {
     var b = e.target.closest('.deldebt'); if (!b) return;
-    state.debts = state.debts.filter(function (d) { return d.id !== b.dataset.id; }); save(); renderDebts();
+    state.debts = state.debts.filter(function (d) { return d.id !== b.dataset.id; }); save(); render();
   });
   $('dKind').addEventListener('change', function () { $('dLimitField').hidden = this.value !== 'Credit card'; });
   $('debtForm').addEventListener('submit', function (e) {
@@ -3029,7 +3069,7 @@ body.lay-minimal .wkrow { display: none; }
     }
     state.debts.push({ id: uid(), name: name, kind: kind, start: bal, balance: bal, apr: apr, payment: pay, acct: linkId });
     $('dName').value = ''; $('dBal').value = ''; $('dApr').value = ''; $('dPay').value = ''; $('dLimit').value = '';
-    save(); renderDebts();
+    save(); render();
   });
 
   $('txList').addEventListener('click', function (e) {
@@ -3216,6 +3256,7 @@ body.lay-minimal .wkrow { display: none; }
     var n = daysIn(key), out = {};
     function add(d, it) { (out[d] = out[d] || []).push(it); }
     var pa = payAmtGuess(); paydaysIn(key).forEach(function (d) { add(d, { kind: 'pay', title: 'Payday' + (pa > 0 ? ' ' + money0.format(pa) : ''), amt: pa }); });
+    (state.events || []).forEach(function (ev) { if (ev.date && ev.date.slice(0, 7) === key) add(+ev.date.slice(8, 10), { kind: 'event', title: ev.title, amt: ev.amt, id: ev.id, date: ev.date }); });
     state.bills.forEach(function (b) { add(Math.min(b.day, n), { kind: 'bill', title: b.name, amt: b.amt, id: b.id, month: key, paid: isPaid(b, key) }); });
     return out;
   }
@@ -3228,7 +3269,7 @@ body.lay-minimal .wkrow { display: none; }
     for (var d = 1; d <= n; d++) {
       var ds = key + '-' + pad(d), list = items[d] || [];
       h += '<div class="day' + (ds === todayStr ? ' today' : '') + '" data-date="' + ds + '"' + (spend[d] ? ' style="--heat:' + Math.max(0.12, spend[d] / smax).toFixed(2) + '" title="' + esc(money.format(spend[d])) + ' spent"' : '') + ' role="gridcell"><span class="dn">' + d + '</span>' +
-        list.slice(0, 3).map(function (it) { return '<span class="ev ' + it.kind + (it.paid ? ' paid' : '') + '" title="' + esc(it.title) + (it.paid ? ' (paid)' : '') + '">' + (it.paid ? '\u2713 ' : '') + esc(it.title) + '</span>'; }).join('') +
+        list.slice(0, 3).map(function (it) { return '<span class="ev ' + it.kind + (it.paid ? ' paid' : '') + '"' + (it.kind === 'event' ? ' data-evid="' + it.id + '"' : '') + ' title="' + esc(it.title) + (it.paid ? ' (paid)' : '') + '">' + (it.paid ? '\u2713 ' : '') + esc(it.title) + '</span>'; }).join('') +
         (list.length > 3 ? '<span class="more">+' + (list.length - 3) + ' more</span>' : '') + '</div>';
     }
     var tail = (7 - ((first + n) % 7)) % 7; for (var j = 0; j < tail; j++) h += '<div class="day out"></div>';
@@ -3254,10 +3295,12 @@ body.lay-minimal .wkrow { display: none; }
     Object.keys(items).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
       items[d].forEach(function (it) {
         var dl = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, d).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
-        rows += '<div class="agrow"><span class="d">' + dl + '</span><span>' + esc(it.title) + '<small>' + (it.kind === 'bill' ? (it.paid ? 'Bill paid' : 'Bill due') : it.kind === 'pay' ? 'Expected paycheck' : 'Calendar event' + (it.time ? ' · ' + esc(it.time) : '')) + '</small></span><span class="num">' + (it.kind === 'bill' ? money.format(it.amt) + ' ' + billBtn(it.id, it.month, it.paid) : '') + '</span></div>';
+        rows += '<div class="agrow"><span class="d">' + dl + '</span><span>' + esc(it.title) + '<small>' + (it.kind === 'bill' ? (it.paid ? 'Bill paid' : 'Bill due') : it.kind === 'pay' ? 'Expected paycheck' : 'Event') + '</small></span><span class="num agact">' + (it.kind === 'bill' ? money.format(it.amt) + ' ' + billBtn(it.id, it.month, it.paid) + ' <button class="linkbtn editbill agedit" data-id="' + it.id + '" type="button">Edit</button>' : it.kind === 'event' ? (it.amt > 0 ? money.format(it.amt) + ' ' : '') + '<button class="linkbtn evedit" data-id="' + it.id + '" type="button">Edit</button><button class="linkbtn evdel" data-id="' + it.id + '" type="button">Remove</button>' : '') + '</span></div>';
       });
     });
     $('calAgenda').innerHTML = '<div style="margin-top:12px" class="label">' + monthName(key) + '</div>' + (rows || '<div class="empty">Nothing on the calendar for ' + monthName(key) + '.</div>');
+    $('evClearBtn').hidden = !(state.events && state.events.length);
+    if (!state.events || !state.events.length) $('evClearRow').hidden = true;
     var tot = state.bills.reduce(function (s, b) { return s + b.amt; }, 0);
     $('billTotal').textContent = money.format(tot); $('billCount').textContent = String(state.bills.length);
     $('bills').innerHTML = state.bills.length ? state.bills.slice().sort(function (a, b) { return a.day - b.day; }).map(function (b) {
@@ -3284,9 +3327,49 @@ body.lay-minimal .wkrow { display: none; }
     if (!name) err = 'Give the bill a name.'; else if (!(amt >= 0)) err = 'Enter an amount, or 0.'; else if (!(day >= 1 && day <= 31)) err = 'Pick a day from 1 to 31.';
     $('billErr').textContent = err; if (err) return;
     state.bills.push({ id: uid(), name: name, amt: Math.round(amt * 100) / 100, day: day, cat: $('bCat').value, acct: $('bAcct').value, trialEnd: $('bTrial').value || '', auto: $('bAuto').checked, autoSince: $('bAuto').checked ? todayStr : '' }); $('bTrial').value = ''; $('bAuto').checked = false;
-    $('bName').value = ''; $('bAmt').value = ''; $('bDay').value = ''; save(); renderCalendar();
+    $('bName').value = ''; $('bAmt').value = ''; $('bDay').value = ''; save(); render();
   });
-  var editingBill = null;
+  var editingBill = null, editingEv = null;
+  function evReset() { editingEv = null; $('evTitle').value = ''; $('evAmt').value = ''; $('evErr').textContent = ''; $('evSave').textContent = 'Add to calendar'; $('evCancel').hidden = true; }
+  function evStart(id) {
+    var ev = state.events.filter(function (x) { return x.id === id; })[0]; if (!ev) return;
+    editingEv = id; $('evDate').value = ev.date; $('evTitle').value = ev.title; $('evAmt').value = ev.amt > 0 ? ev.amt : '';
+    $('evSave').textContent = 'Save event'; $('evCancel').hidden = false; $('evErr').textContent = '';
+    $('evForm').scrollIntoView({ block: 'center' }); $('evTitle').focus();
+  }
+  $('evForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = $('evDate').value, t = $('evTitle').value.trim(), a = parseFloat($('evAmt').value), err = '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) err = 'Pick a date.'; else if (!t) err = 'Give the event a name.'; else if ($('evAmt').value !== '' && !(a >= 0)) err = 'Amount must be 0 or more.';
+    $('evErr').textContent = err; if (err) return;
+    var amt = a > 0 ? Math.round(a * 100) / 100 : 0;
+    if (editingEv) { var ev = state.events.filter(function (x) { return x.id === editingEv; })[0]; if (ev) { ev.date = d; ev.title = t; ev.amt = amt; } toast('Event updated'); }
+    else { state.events.push({ id: uid(), date: d, title: t, amt: amt }); toast('Added to calendar'); }
+    evReset(); save(); renderCalendar();
+  });
+  $('evCancel').addEventListener('click', evReset);
+  $('calGrid').addEventListener('click', function (e) {
+    var ev = e.target.closest('.ev[data-evid]'); if (ev) { evStart(ev.dataset.evid); return; }
+    var day = e.target.closest('.day[data-date]'); if (!day) return;
+    $('evDate').value = day.dataset.date; $('evTitle').focus();
+  });
+  $('calAgenda').addEventListener('click', function (e) {
+    var ed = e.target.closest('.evedit'); if (ed) { evStart(ed.dataset.id); return; }
+    var dl = e.target.closest('.evdel'); if (dl) { state.events = state.events.filter(function (x) { return x.id !== dl.dataset.id; }); if (editingEv === dl.dataset.id) evReset(); save(); renderCalendar(); toast('Event removed'); return; }
+    var be = e.target.closest('.agedit'); if (be) { editingBill = be.dataset.id; renderCalendar(); var i = $('be-n'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); } }
+  });
+  $('evClearBtn').addEventListener('click', function () {
+    var all = state.events.length, mo = state.events.filter(function (x) { return x.date.slice(0, 7) === view; }).length, r = $('evClearRow');
+    r.innerHTML = '<span>Clear events?</span>' + (mo ? '<button type="button" class="chip" id="evClrMo">This month (' + mo + ')</button>' : '') + '<button type="button" class="chip" id="evClrAll">All events (' + all + ')</button><button type="button" class="linkbtn" id="evClrNo">Cancel</button>';
+    r.hidden = false;
+  });
+  $('evClearRow').addEventListener('click', function (e) {
+    var id = e.target.id; if (!id) return;
+    if (id === 'evClrMo') { state.events = state.events.filter(function (x) { return x.date.slice(0, 7) !== view; }); toast('Cleared this month\u2019s events'); }
+    else if (id === 'evClrAll') { state.events = []; toast('Cleared all events'); }
+    else if (id !== 'evClrNo') return;
+    this.hidden = true; evReset(); save(); renderCalendar();
+  });
   $('bills').addEventListener('submit', function (e) {
     var f = e.target.closest('.billedit'); if (!f) return; e.preventDefault();
     var b = state.bills.filter(function (x) { return x.id === f.dataset.id; })[0]; if (!b) return;
@@ -3301,7 +3384,7 @@ body.lay-minimal .wkrow { display: none; }
     var ed = e.target.closest('.editbill'); if (ed) { editingBill = ed.dataset.id; renderCalendar(); var i = $('be-n'); if (i) { i.focus(); i.select(); } return; }
     if (e.target.closest('.cancelbill')) { editingBill = null; renderCalendar(); return; }
     var b = e.target.closest('.delbill'); if (!b) return;
-    state.bills = state.bills.filter(function (x) { return x.id !== b.dataset.id; }); save(); renderCalendar();
+    state.bills = state.bills.filter(function (x) { return x.id !== b.dataset.id; }); save(); render();
   });
 
   // ---- sparklines and count-up numbers ----
@@ -3509,14 +3592,17 @@ body.lay-minimal .wkrow { display: none; }
     out.sort(function (a, b) { return a.order - b.order; });
     return out;
   }
+  var alertsAll = false;
+  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'alMore') { alertsAll = !alertsAll; renderAlerts(); } });
   function renderAlerts() {
     var list = alertsList(), tab = $('tabDashboard');
     tab.innerHTML = 'Dashboard' + (list.length ? '<span class="badge" aria-label="' + list.length + ' alerts">' + list.length + '</span>' : '');
     var pan = $('dbAlertsPanel'); pan.hidden = !list.length;
     $('dbAlertCount').textContent = list.length + (list.length === 1 ? ' item' : ' items');
-    $('dbAlerts').innerHTML = list.slice(0, 8).map(function (a) {
+    var capped = list.slice(0, 8), lim = capped.length;
+    $('dbAlerts').innerHTML = capped.slice(0, lim).map(function (a) {
       return '<div class="alrow ' + a.cls + '"><i class="dot"></i><span style="flex:1;min-width:0">' + esc(a.text) + '<small>' + esc(a.sub) + '</small></span>' + (a.btn || '') + '</div>';
-    }).join('');
+    }).join('') + '';
   }
   // recap
   function streakDays() {
@@ -4654,16 +4740,32 @@ body.lay-minimal .wkrow { display: none; }
   }
   (function () {
     if (!$('ccBills')) return;
-    function bump(k, d) { var n = Math.max(0, ccCount(k) + d); if (n) state.cash.counts[k] = n; else delete state.cash.counts[k]; save(); renderCash(); }
+    var ccBefore = null;
+    // keep the Cash account and the Ledger in step with what you count: one "Cash adjustment" line per day
+    function ccApply(deltaCents) {
+      if (!deltaCents || state.cash.auto === false) return null;
+      var a = accById(ccAcctId); if (!a || a.type !== 'Cash') return null;
+      var e = state.tx.filter(function (t) { return t.ctr && t.acct === a.id && t.date === todayStr; })[0];
+      var old = e ? Math.round(e.amt * 100) * (e.type === 'income' ? 1 : -1) : 0, nw = old + deltaCents;
+      if (e) reverseTx(e);
+      if (nw === 0) { if (e) state.tx = state.tx.filter(function (t) { return t !== e; }); }
+      else if (e) { e.type = nw > 0 ? 'income' : 'expense'; e.amt = Math.abs(nw) / 100; applyTx(e); }
+      else { var tx = { id: uid(), date: todayStr, desc: 'Cash adjustment', cat: '', amt: Math.abs(nw) / 100, type: nw > 0 ? 'income' : 'expense', acct: a.id, ad: 0, status: 'approved', at: Date.now(), tags: ['cash'], adj: true, ctr: true }; state.tx.push(tx); applyTx(tx); }
+      a.updated = todayStr;
+      return a;
+    }
+    function ccDone(a, delta) { save(); if (a) { render(); toast(a.name + (delta > 0 ? ' +' : ' \u2212') + ccFmt(Math.abs(delta)) + '. Logged in the Ledger.'); } else renderCash(); }
+    function bump(k, d) { var before = ccTotalCents(), n = Math.max(0, ccCount(k) + d); if (n) state.cash.counts[k] = n; else delete state.cash.counts[k]; var delta = ccTotalCents() - before; ccDone(ccApply(delta), delta); }
+    ['ccBills', 'ccCoins', 'ccOther'].forEach(function (id) { $(id).addEventListener('focusin', function () { ccBefore = ccTotalCents(); }); });
     ['ccBills', 'ccCoins'].forEach(function (id) {
       $(id).addEventListener('click', function (e) { var m = e.target.closest('[data-ccm]'), pl = e.target.closest('[data-ccp]'); if (m) bump(m.getAttribute('data-ccm'), -1); else if (pl) bump(pl.getAttribute('data-ccp'), 1); });
       $(id).addEventListener('input', function (e) { var el = e.target.closest('.ccn'); if (!el) return; var n = parseInt(el.value, 10); if (n > 0) state.cash.counts[el.dataset.k] = Math.min(n, 99999); else delete state.cash.counts[el.dataset.k]; ccLive(); });
-      $(id).addEventListener('change', function (e) { if (e.target.closest('.ccn')) { save(); renderCash(); } });
+      $(id).addEventListener('change', function (e) { if (e.target.closest('.ccn')) { var delta = ccBefore === null ? 0 : ccTotalCents() - ccBefore; ccBefore = null; ccDone(ccApply(delta), delta); } });
     });
     $('ccOther').addEventListener('input', function () { var v = parseFloat(this.value); state.cash.other = v > 0 ? Math.round(v * 100) / 100 : 0; ccLive(); });
-    $('ccOther').addEventListener('change', function () { save(); renderCash(); });
+    $('ccOther').addEventListener('change', function () { var delta = ccBefore === null ? 0 : ccTotalCents() - ccBefore; ccBefore = null; ccDone(ccApply(delta), delta); });
     $('ccAuto').addEventListener('change', function () { state.cash.auto = this.checked; save(); renderCash(); });
-    $('ccClear').addEventListener('click', function () { if (!ccTotalCents()) { toast('Nothing to clear.'); return; } state.cash = { counts: {}, other: 0, auto: state.cash.auto !== false }; save(); renderCash(); toast('Counts cleared. Undo brings them back.'); });
+    $('ccClear').addEventListener('click', function () { var before = ccTotalCents(); if (!before) { toast('Nothing to clear.'); return; } state.cash = { counts: {}, other: 0, auto: state.cash.auto !== false }; var ap = ccApply(-before); save(); if (ap) render(); else renderCash(); toast('Counts cleared. Undo brings them back.'); });
     $('ccSave').addEventListener('click', function () {
       var t = ccTotalCents(); if (!(t > 0)) { toast('Count some cash first.'); return; }
       state.cashLog.unshift({ id: uid(), at: Date.now(), total: t, counts: JSON.parse(JSON.stringify(state.cash.counts)), other: +state.cash.other || 0 }); state.cashLog = state.cashLog.slice(0, 30);
@@ -4859,12 +4961,23 @@ body.lay-minimal .wkrow { display: none; }
     }
     askBusy = false; $('askGo').disabled = false;
   }
+  function wireTabs(barId, paneSel, cb) {
+    var bar = $(barId); if (!bar) return;
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-t]'); if (!b) return;
+      [].forEach.call(bar.querySelectorAll('button[data-t]'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      [].forEach.call(document.querySelectorAll(paneSel), function (pn) { pn.hidden = pn.dataset.pane !== b.dataset.t; });
+      if (cb) cb(b.dataset.t);
+    });
+  }
+  wireTabs('insTabs', '.inspane');
+  wireTabs('repTabs', '.reppane');
   function askInit() {
-    if (!$('askPanel')) return;
+    if (!$('insAskTab')) return;
     var cl = window.claude;
     if (!cl || typeof cl.use !== 'function') return;
     Promise.resolve().then(function () { return cl.use('sample'); }).then(function (sm) {
-      if (!sm) return; askSample = sm; $('askPanel').hidden = false;
+      if (!sm) return; askSample = sm; $('insAskTab').hidden = false;
       var qs = ['Where can I cut back?', 'Summarize my month', 'Can I afford a $300 purchase?', 'What bills are coming up?'];
       $('askChips').innerHTML = qs.map(function (q) { return '<button type="button" class="chip" data-askq="' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
     }).catch(function () {});
@@ -4873,12 +4986,50 @@ body.lay-minimal .wkrow { display: none; }
     $('askClear').addEventListener('click', function () { askHist = []; $('askLog').innerHTML = ''; $('askChips').hidden = false; $('askClear').hidden = true; });
   }
   askInit();
+  (function () {
+    var tl = $('txList'), cb = $('ledShort');
+    function paint() { tl.classList.toggle('short', state.settings.shortRows !== false); cb.checked = state.settings.shortRows !== false; }
+    cb.addEventListener('change', function () { state.settings.shortRows = this.checked; save(); paint(); });
+    tl.addEventListener('click', function (e) {
+      if (state.settings.shortRows === false || e.target.closest('button,a,input,select,textarea,form,label')) return;
+      var row = e.target.closest('.tx[data-tid]'); if (!row || tl.classList.contains('selmode')) return;
+      var id = row.dataset.tid; if (openRows[id]) delete openRows[id]; else openRows[id] = 1; row.classList.toggle('open');
+    });
+    paint(); window.__shortPaint = paint;
+  })();
+  // ---- collapsible panels and sections: closed by default unless they hold data
+  (function () {
+    var SPEC = [
+      ['.panel[data-pid="b-chal"]', 'b-chal', function () { return state.challenges.length; }],
+      ['.panel[data-pid="b-watch"]', 'b-watch', function () { return state.watch.length; }],
+      ['.panel[data-pid="b-hours"]', 'b-hours', function () { return state.hours.length; }],
+      ['.panel[data-pid="b-proj"]', 'b-proj', function () { return 0; }],
+      ['.panel[data-pid="b-targets"]', 'b-targets', function () { return 0; }],
+      ['#xferForm', 'x-xfer', function () { return state.transfers.length; }, '.subsec'],
+      ['#debtForm', 'x-debt', function () { return state.debts.length + state.ious.length; }, '.subsec']
+    ];
+    function isOpen(key, has) { var o = state.settings.colOpen || {}; return key in o ? !!o[key] : has() > 0; }
+    var items = [];
+    SPEC.forEach(function (sp) {
+      var el = document.querySelector(sp[0]); if (!el) return;
+      if (sp[3]) el = el.closest(sp[3]); if (!el) return;
+      var hd = el.querySelector(':scope > header'); if (!hd) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'colbtn'; b.innerHTML = '&#9656;'; b.setAttribute('aria-label', 'Show or hide');
+      hd.insertBefore(b, hd.firstChild); el.classList.add('colp');
+      function paint() { var o = isOpen(sp[1], sp[2]); el.classList.toggle('colopen', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+      function toggle() { var o = !isOpen(sp[1], sp[2]); state.settings.colOpen = state.settings.colOpen || {}; state.settings.colOpen[sp[1]] = o; save(); paint(); }
+      b.addEventListener('click', toggle);
+      var h = hd.querySelector('h2,h3'); if (h) h.addEventListener('click', toggle);
+      items.push(paint); paint();
+    });
+    window.__colPaint = function () { items.forEach(function (f) { f(); }); };
+  })();
   function renderFeeSum() {
     var el = $('xFeeSum'); if (!el) return; var cm = todayStr.slice(0, 7), yr = todayStr.slice(0, 4), m = 0, y = 0, n = 0;
     state.transfers.forEach(function (x) { if (x.fee > 0) { n++; if (x.date.slice(0, 4) === yr) y += x.fee; if (x.date.slice(0, 7) === cm) m += x.fee; } });
     el.hidden = !n; if (n) el.textContent = 'Transfer fees: ' + money.format(m) + ' this month, ' + money.format(y) + ' this year.';
   }
-  function render1218() { render1220(); renderFlow(); renderFixed(); renderUtil(); renderChallenges(); renderPlan(); renderHours(); renderCash(); renderAdvice(); advTryRender(); renderFeeSum(); }
+  function render1218() { render1220(); renderFlow(); renderFixed(); renderUtil(); renderChallenges(); renderPlan(); renderHours(); renderCash(); renderAdvice(); advTryRender(); renderFeeSum(); if (window.__colPaint) window.__colPaint(); if (window.__shortPaint) window.__shortPaint(); }
 
   var FEATURES = [
     ['Dashboard', [
@@ -4891,7 +5042,7 @@ body.lay-minimal .wkrow { display: none; }
       ['check', 'Month-start checklist', 'Shows in the first two weeks of the month.', ['.panel[data-pid="d-check"]']],
       ['wait', 'Wait list', 'Park a purchase and decide later.', ['.panel[data-pid="d-wait"]']],
       ['exp', 'Expected income', 'Invoices and payments you are waiting on.', ['.panel[data-pid="d-exp"]']],
-      ['ask', 'Ask Claude', 'Chat with Claude about your budget (only in the claude.ai version).', ['.panel[data-pid="d-ask"]']],
+      ['ask', 'Ask Claude', 'Chat with Claude about your budget (only in the claude.ai version).', ['#insAskTab', '.inspane[data-pane="ask"]']],
       ['advice', 'Advice from your history', 'Tips based on your past income and spending.', ['.panel[data-pid="d-advice"]']],
       ['alerts', 'Heads-up alerts', 'Overdue bills, over-budget categories and more.', ['.panel[data-pid="d-alerts"]']],
       ['recap', 'Month recap and recent activity', 'The two small panels at the bottom.', ['.panel[data-pid="d-recap"]', '.panel[data-pid="d-recent"]']],
@@ -4918,9 +5069,9 @@ body.lay-minimal .wkrow { display: none; }
       ['targets', 'Category targets', 'Set an amount per category and see how much to assign each month.', ['.panel[data-pid="b-targets"]']],
       ['watch', 'Watchlists and trips', 'Follow a tag or category, or a trip with dates and a limit.', ['.panel[data-pid="b-watch"]']],
       ['util', 'Credit card use', 'Overall card usage and how much to pay down to reach 30%.', ['.panel[data-pid="b-util"]']],
-      ['cash', 'Cash and coins', 'Count your bills and coins and compare them with your Cash account.', ['.panel[data-pid="b-cash"]']],
+      ['cash', 'Cash and coins', 'Count your bills and coins and compare them with your Cash account.', ['#cashDet']],
       ['hours', 'Hours and pay', 'Log hours worked and see what you have earned and what your next paycheck could be.', ['.panel[data-pid="b-hours"]']],
-      ['plan', 'What-if planner', 'Test a raise, a rent increase or a cut and see the year ahead.', ['.panel[data-pid="b-plan"]']],
+      ['plan', 'What-if planner', 'Test a raise, a rent increase or a cut and see the year ahead.', ['#insPlanTab', '.inspane[data-pane="plan"]']],
       ['chal', 'Challenges', '52-week, weekly saving and no-spend challenges.', ['.panel[data-pid="b-chal"]']],
       ['proj', 'Growth projection', 'Estimate how your investments could grow over the years.', ['.panel[data-pid="b-proj"]']],
       ['views', 'Saved ledger views', 'Save a set of Ledger filters and reapply it with one tap.', ['#viewRow']],
@@ -5707,7 +5858,11 @@ body.lay-minimal .wkrow { display: none; }
     return Math.round(t * 100) / 100;
   }
   function envTouch(d) { var k = (d || '').slice(0, 7); if (k && k < envFrom()) { state.settings.envFrom = k; toast('Now counting from ' + monthName(k) + '.'); } }
-  function envFrom() { return state.settings.envFrom || todayStr.slice(0, 7); }
+  function envFrom() {
+    // pin the start month the first time it is needed, so it does not slide forward when a new month or year begins
+    if (!state.settings.envFrom) { state.settings.envFrom = todayStr.slice(0, 7); setTimeout(function () { save(); }, 0); }
+    return state.settings.envFrom;
+  }
   function envState(mk) {
     var from = envFrom(), cum = {}, bud = {}, act = {}, cash = 0, cards = 0, noCat = 0, noAcct = 0, all = {}, given = 0;
     state.cats.forEach(function (c) { cum[c.id] = 0; bud[c.id] = 0; act[c.id] = 0; all[c.id] = 0; });
@@ -5736,7 +5891,7 @@ body.lay-minimal .wkrow { display: none; }
     if (E.noAcct) issues.push(E.noAcct + (E.noAcct === 1 ? ' entry has' : ' entries have') + ' no account.');
     h += '<div class="ctop"><div><div class="label">Cash and savings</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
     h += '<div class="ccheck ' + (issues.length ? 'bad' : 'ok') + '" role="status"><b>' + (issues.length ? 'Needs attention' : 'Everything adds up') + '</b>' + (issues.length ? '<ul>' + issues.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : ' Your accounts match what is in your categories.') + '</div>';
-    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button type="button" class="chip" id="tbFund">Fund my targets</button><label class="smallnote" style="display:flex;gap:6px;align-items:center;margin:0">Count from <input type="month" id="tbFrom" value="' + envFrom() + '" aria-label="Count from month"></label></div>';
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button type="button" class="chip" id="tbFund">Allocate money</button><label class="smallnote" style="display:flex;gap:6px;align-items:center;margin:0">Count from <input type="month" id="tbFrom" value="' + envFrom() + '" aria-label="Count from month"></label></div>';
     $('catTop').innerHTML = h;
     var opts = function () { return '<option value="">Available to budget</option>' + grpOpts(state.cats, function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }); };
     var keepF = $('mvFrom') ? $('mvFrom').value : '', keepT = $('mvTo') ? $('mvTo').value : null;
@@ -5751,7 +5906,7 @@ body.lay-minimal .wkrow { display: none; }
     else if (t.id === 'tbFrom') { if (t.value) { state.settings.envFrom = t.value; save(); render(); } }
   });
   $('catTop').addEventListener('click', function (e) {
-    if (e.target.id === 'tbFund') { var E = envState(view); openAlloc(Math.max(0, E.atb), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true, '', 'Fund my targets'); }
+    if (e.target.id === 'tbFund') { var E = envState(view); openAlloc(Math.max(0, E.atb), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true, '', 'Allocate money'); }
   });
   $('catMove').addEventListener('submit', function (e) {
     if (e.target.id !== 'mvForm') return; e.preventDefault();
