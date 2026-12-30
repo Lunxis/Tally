@@ -107,7 +107,7 @@ header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center
 .evform { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 10px; margin-top: 12px; align-items: end; }
 .evbtns { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .evclear { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
-#evClearRow[hidden], #evCancel[hidden], #evClearBtn[hidden] { display: none !important; }
+#evClearRow[hidden], #evCancel[hidden], #evClearBtn[hidden], #bkBanner[hidden] { display: none !important; }
 .calgrid .ev.event { background: var(--accent-bg, var(--line)); color: var(--accent); cursor: pointer; }
 .agrow .agact { display: inline-flex; gap: 8px; align-items: baseline; flex-wrap: wrap; justify-content: flex-end; }
 .inspane[hidden], .reppane[hidden], #insAskTab[hidden] { display: none !important; }
@@ -1616,6 +1616,7 @@ body.lay-minimal .wkrow { display: none; }
       <div class="error" id="wErr" role="alert"></div>
       <div id="waitList"></div>
     </section>
+    <div id="bkBanner" class="evclear" hidden style="margin-bottom:12px"></div>
     <section class="panel wide" data-pid="d-alerts" id="dbAlertsPanel" aria-label="Heads up" hidden>
       <header><h2>Heads up</h2><span class="label" id="dbAlertCount"></span></header><div id="dbAlerts"></div>
     </section>
@@ -2417,7 +2418,6 @@ body.lay-minimal .wkrow { display: none; }
   }
   $('tExp').addEventListener('change', setType); $('tInc').addEventListener('change', setType); $('tAlloc').addEventListener('change', setType); $('tIsPay').addEventListener('change', setType); $('tSplit').addEventListener('change', setType);
 
-  function dropExamplesIfFirstEntry() { /* keep examples until the user clears them */ }
 
   $('txForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -3609,7 +3609,23 @@ body.lay-minimal .wkrow { display: none; }
     if (d) { state.settings.alertOff = (state.settings.alertOff || []).concat(d.dataset.k); save(); render(); return; }
     if (e.target && e.target.id === 'alRestore') { state.settings.alertOff = []; save(); render(); }
   });
+  function daysAgo(ymdStr) { return Math.floor((new Date(todayStr + 'T12:00:00') - new Date(ymdStr + 'T12:00:00')) / 864e5); }
+  function renderBackupBanner() {
+    var el = $('bkBanner'); if (!el) return;
+    var st = state.settings; if (!st.bkFirst) { st.bkFirst = todayStr; }
+    var last = st.lastBackup || st.bkFirst, nUser = state.tx.length;
+    var synced = typeof cloud !== 'undefined' && cloud && cloud.auth;
+    var show = nUser >= 20 && !synced && daysAgo(last) >= 30 && !(st.bkSnooze && st.bkSnooze > todayStr);
+    el.hidden = !show; if (!show) return;
+    el.innerHTML = '<span>' + (st.lastBackup ? 'Your last backup was ' + daysAgo(last) + ' days ago.' : 'You have not copied a backup of your data yet.') + '</span><button type="button" class="chip" id="bkNow">Copy my data now</button><button type="button" class="linkbtn" id="bkLater">Remind me in a week</button>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.id) return;
+    if (t.id === 'bkNow') { $('copyData').click(); }
+    else if (t.id === 'bkLater') { var d = new Date(todayStr + 'T12:00:00'); d.setDate(d.getDate() + 7); state.settings.bkSnooze = ymd(d); save(); renderBackupBanner(); }
+  });
   function renderAlerts() {
+    renderBackupBanner();
     var mk = todayStr.slice(0, 7), offs = (state.settings.alertOff || []).filter(function (k) { return k.slice(-7) === mk; });
     var all = alertsList(), list = all.filter(function (a) { return offs.indexOf(a.text + '|' + mk) < 0; }), nOff = all.length - list.length, tab = $('tabDashboard');
     tab.innerHTML = 'Dashboard' + (list.length ? '<span class="badge" aria-label="' + list.length + ' alerts">' + list.length + '</span>' : '');
@@ -7406,7 +7422,7 @@ body.lay-minimal .wkrow { display: none; }
   // ---- backup and restore ----
   var armed = null;
   function dataMsg(t) { $('dataMsg').textContent = t; }
-  $('copyData').addEventListener('click', function () {
+  $('copyData').addEventListener('click', function () { state.settings.lastBackup = todayStr; delete state.settings.bkSnooze; save(); renderBackupBanner();
     var text = JSON.stringify(state), box = $('dataBox'); box.value = text;
     var fallback = function () { box.focus(); box.select(); dataMsg('Press and hold or use Ctrl or Cmd C to copy the selected text, then keep it somewhere safe.'); };
     try { navigator.clipboard.writeText(text).then(function () { dataMsg('Copied. Paste it into a note or file to keep a backup.'); }, fallback); } catch (err) { fallback(); }
