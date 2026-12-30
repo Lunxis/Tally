@@ -1104,6 +1104,137 @@ body.lay-minimal .wkrow { display: none; }
 #hrTsOut { width: 100%; box-sizing: border-box; margin-top: 8px; font: .8rem/1.4 ui-monospace, Menlo, monospace; }
 .hrbarl { display: flex; gap: 6px; font-size: .7rem; color: var(--muted); }
 .hrbarl span { flex: 1; text-align: center; min-width: 0; }
+/* Monarch-style look: warm neutral ground, navy ink, coral accent, tighter spacing, left sidebar on wide screens. */
+:root { --bg:#f6f5f1; --surface:#ffffff; --ink:#14213d; --muted:#6b778b; --line:#e7e5de; --accent:#e0522b; --accent-ink:#fff;
+  --good:#1f8f5f; --warn:#b9720a; --bad:#d4413a; --good-bg:#e6f4ec; --warn-bg:#fbf0dc; --bad-bg:#fbe9e7; --track:#ebe9e2; --field:#f1efe9;
+  --c1:#2f6fed; --c2:#e0522b; --c3:#16a085; --c4:#f2a516; --c5:#8e5ad7; --c6:#2db35d; --c7:#d8467f; --c8:#8a95a6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0e1829; --surface:#172338; --ink:#eaf0fa; --muted:#93a1b8; --line:#243350; --accent:#ff8a65; --accent-ink:#1b0d07;
+  --good:#4fd08c; --warn:#e6b45c; --bad:#f2786d; --good-bg:#10291f; --warn-bg:#2b2310; --bad-bg:#31171a; --track:#243350; --field:#1e2c45; } }
+:root[data-theme="dark"] { --bg:#0e1829; --surface:#172338; --ink:#eaf0fa; --muted:#93a1b8; --line:#243350; --accent:#ff8a65; --accent-ink:#1b0d07;
+  --good:#4fd08c; --warn:#e6b45c; --bad:#f2786d; --good-bg:#10291f; --warn-bg:#2b2310; --bad-bg:#31171a; --track:#243350; --field:#1e2c45; }
+body { font-size: 14px; line-height: 1.4; padding-block: 12px 60px; }
+.wrap { gap: 10px; max-width: 1120px; }
+h1 { font-size: 1.15rem; }
+h2 { font-size: 0.95rem; }
+.panel { border-radius: 12px; padding: 14px; border: 1px solid var(--line); box-shadow: none; }
+.panel > header { margin-bottom: 10px; }
+.field input, .field select, .sortrow select { padding: 7px 10px; border-radius: 8px; }
+.primary { padding: 8px 14px; border-radius: 8px; }
+.foldbtn { padding: 8px 12px; margin-top: 10px; border-radius: 8px; }
+.chip { padding: 3px 10px; }
+.iconbtn { width: 32px; height: 32px; }
+.tabs { background: transparent; padding: 0; gap: 2px; }
+.tabs a { padding: 6px 12px; border-radius: 8px; }
+.tabs a[aria-current="page"] { background: var(--surface); color: var(--accent); box-shadow: none; border: 1px solid var(--line); }
+.themebar button { padding: 2px 10px; }
+@media (max-width: 640px) {
+  .panel { border-radius: 12px; padding: 12px; }
+  .tabs { background: var(--surface); padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+  .tabs a { padding: 9px 2px; }
+  .tabs a[aria-current="page"] { background: var(--field); border: 0; }
+}
+@media (min-width: 1100px) {
+  body { padding-left: 224px; }
+  #stickyTop { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+  .tabs { position: fixed; left: max(16px, calc((100vw - 1120px - 224px) / 2)); top: 96px; width: 184px; flex-direction: column; flex-wrap: nowrap; gap: 2px; z-index: 20; }
+  .tabs a { width: 100%; padding: 9px 12px; font-size: 0.92rem; }
+  .tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tabs #arrangeBtn { margin: 8px 0 0; text-align: left; }
+}
+.tabs #arrangeBtn.on { background: var(--accent); color: var(--accent-ink); border-radius: 8px; }
+/* Smoothness: eased colour/press transitions, gentle reveals, smooth scrolling. Off for reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  button, .chip, .tabs a, .iconbtn, .foldbtn, .primary, .linkbtn, .field input, .field select, summary { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .12s ease, opacity .18s ease; }
+  button:active, .chip:active, .tabs a:active, .iconbtn:active, .primary:active, .foldbtn:active { transform: scale(0.97); }
+  details[open] > :not(summary) { animation: smoothin .22s ease both; }
+  #toast, .toast { transition: opacity .25s ease, transform .25s ease; }
+  .bar b { transition: width .45s cubic-bezier(.2,.8,.2,1), background-color .18s ease; }
+}
+@keyframes smoothin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+* { -webkit-tap-highlight-color: transparent; }
+/* Tabs on the Budget page, and a blue left sidebar on wide screens (inspired by Monarch). */
+.cftiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.cft { background: var(--field); border-radius: 10px; padding: 14px 8px; text-align: center; min-width: 0; }
+.cft .v { font-size: 1.3rem; font-weight: 600; overflow-wrap: anywhere; }
+.cft .v.neg { color: var(--bad); }
+.cft .l { margin-top: 4px; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+@media (max-width: 640px) { .cftiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cft .v { font-size: 1.1rem; } }
+.grpoff, .grpempty { display: none !important; }
+#budgetCols:has(> .stack.grpempty) { grid-template-columns: minmax(0, 1fr); }
+:root { --bg:#f2f5fa; --line:#e2e8f2; --ink:#0f2147; --muted:#667794; --field:#eef2f8; --track:#e4eaf3; --side:#123f9c; --side-on:#0b2c75; }
+@media (min-width: 1100px) {
+  body { padding-left: 224px; }
+  .tabs { left: 0; top: 0; bottom: 0; width: 200px; padding: 72px 12px 16px; border-radius: 0; background: var(--side); border: 0; gap: 2px; box-shadow: none; overflow-y: auto; }
+  .tabs a { color: rgba(255,255,255,.78); padding: 9px 12px; border: 0; border-radius: 8px; }
+  .tabs a:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .tabs a[aria-current="page"] { background: var(--side-on); color: #fff; border: 0; }
+  .tabs a .badge { background: var(--accent); color: var(--accent-ink); }
+  .tabs #arrangeBtn, .tabs #resetLayout { margin-top: auto; color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); border: 0; text-align: center; }
+  .tabs #resetLayout[hidden] { display: none; }
+  .tabs #arrangeBtn.on { background: var(--accent); color: var(--accent-ink); }
+  .tabs::before { content: "Tally"; position: absolute; top: 22px; left: 24px; color: #fff; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; }
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0e1829; --line:#243350; --ink:#eaf0fa; --muted:#93a1b8; --field:#1e2c45; --track:#243350; --side:#0a1220; --side-on:#1a2a47; } }
+:root[data-theme="dark"] { --bg:#0e1829; --line:#243350; --ink:#eaf0fa; --muted:#93a1b8; --field:#1e2c45; --track:#243350; --side:#0a1220; --side-on:#1a2a47; }
+@media (max-width: 640px) { .tabs a { font-size: 0.7rem; padding: 9px 0; } }
+/* More theme packs: page colours plus sidebar colour. */
+:root[data-pack="paper"] { --side:#5a4631;--side-on:#402f1e; }
+@media (prefers-color-scheme: dark) { :root[data-pack="paper"]:not([data-theme="light"]) { --side:#17120b;--side-on:#2a2115; } }
+:root[data-pack="paper"][data-theme="dark"] { --side:#17120b;--side-on:#2a2115; }
+:root[data-pack="paper"][data-theme="light"] { --side:#5a4631;--side-on:#402f1e; }
+:root[data-pack="midnight"] { --side:#14285c;--side-on:#0b1a40; }
+@media (prefers-color-scheme: dark) { :root[data-pack="midnight"]:not([data-theme="light"]) { --side:#050a17;--side-on:#101c38; } }
+:root[data-pack="midnight"][data-theme="dark"] { --side:#050a17;--side-on:#101c38; }
+:root[data-pack="midnight"][data-theme="light"] { --side:#14285c;--side-on:#0b1a40; }
+:root[data-pack="mint"] { --side:#1f6b4a;--side-on:#14503a; }
+@media (prefers-color-scheme: dark) { :root[data-pack="mint"]:not([data-theme="light"]) { --side:#06100b;--side-on:#10241a; } }
+:root[data-pack="mint"][data-theme="dark"] { --side:#06100b;--side-on:#10241a; }
+:root[data-pack="mint"][data-theme="light"] { --side:#1f6b4a;--side-on:#14503a; }
+:root[data-pack="mono"] { --side:#2a2a2a;--side-on:#111111; }
+@media (prefers-color-scheme: dark) { :root[data-pack="mono"]:not([data-theme="light"]) { --side:#050505;--side-on:#1a1a1a; } }
+:root[data-pack="mono"][data-theme="dark"] { --side:#050505;--side-on:#1a1a1a; }
+:root[data-pack="mono"][data-theme="light"] { --side:#2a2a2a;--side-on:#111111; }
+:root[data-pack="ocean"] { --bg:#e9f4f8;--surface:#ffffff;--line:#cfe3ea;--track:#dcecf2;--field:#e3f0f5;--side:#0b5f7a;--side-on:#07455a; }
+@media (prefers-color-scheme: dark) { :root[data-pack="ocean"]:not([data-theme="light"]) { --bg:#07151b;--surface:#0e222b;--line:#1a3a47;--track:#152e39;--field:#12293a;--side:#06222c;--side-on:#0d3a4a; } }
+:root[data-pack="ocean"][data-theme="dark"] { --bg:#07151b;--surface:#0e222b;--line:#1a3a47;--track:#152e39;--field:#12293a;--side:#06222c;--side-on:#0d3a4a; }
+:root[data-pack="ocean"][data-theme="light"] { --bg:#e9f4f8;--surface:#ffffff;--line:#cfe3ea;--track:#dcecf2;--field:#e3f0f5;--side:#0b5f7a;--side-on:#07455a; }
+:root[data-pack="forest"] { --bg:#edf3ec;--surface:#ffffff;--line:#d3e0d1;--track:#dfe9dd;--field:#e5eee3;--side:#25513a;--side-on:#173a28; }
+@media (prefers-color-scheme: dark) { :root[data-pack="forest"]:not([data-theme="light"]) { --bg:#0a130d;--surface:#121f16;--line:#22382a;--track:#1a2c20;--field:#16261b;--side:#0b1a11;--side-on:#173325; } }
+:root[data-pack="forest"][data-theme="dark"] { --bg:#0a130d;--surface:#121f16;--line:#22382a;--track:#1a2c20;--field:#16261b;--side:#0b1a11;--side-on:#173325; }
+:root[data-pack="forest"][data-theme="light"] { --bg:#edf3ec;--surface:#ffffff;--line:#d3e0d1;--track:#dfe9dd;--field:#e5eee3;--side:#25513a;--side-on:#173a28; }
+:root[data-pack="sunset"] { --bg:#fbf0e8;--surface:#ffffff;--line:#f0d9c8;--track:#f5e2d3;--field:#f8e8dc;--side:#a8452a;--side-on:#7d2f1a; }
+@media (prefers-color-scheme: dark) { :root[data-pack="sunset"]:not([data-theme="light"]) { --bg:#170d09;--surface:#231510;--line:#3d2419;--track:#2f1c14;--field:#2a1912;--side:#1c0e09;--side-on:#34190f; } }
+:root[data-pack="sunset"][data-theme="dark"] { --bg:#170d09;--surface:#231510;--line:#3d2419;--track:#2f1c14;--field:#2a1912;--side:#1c0e09;--side-on:#34190f; }
+:root[data-pack="sunset"][data-theme="light"] { --bg:#fbf0e8;--surface:#ffffff;--line:#f0d9c8;--track:#f5e2d3;--field:#f8e8dc;--side:#a8452a;--side-on:#7d2f1a; }
+:root[data-pack="grape"] { --bg:#f1edf8;--surface:#ffffff;--line:#ddd3ee;--track:#e6def3;--field:#ebe5f5;--side:#4b2d8f;--side-on:#351f6b; }
+@media (prefers-color-scheme: dark) { :root[data-pack="grape"]:not([data-theme="light"]) { --bg:#0f0b19;--surface:#191227;--line:#30244d;--track:#261c3d;--field:#211833;--side:#120c20;--side-on:#261a44; } }
+:root[data-pack="grape"][data-theme="dark"] { --bg:#0f0b19;--surface:#191227;--line:#30244d;--track:#261c3d;--field:#211833;--side:#120c20;--side-on:#261a44; }
+:root[data-pack="grape"][data-theme="light"] { --bg:#f1edf8;--surface:#ffffff;--line:#ddd3ee;--track:#e6def3;--field:#ebe5f5;--side:#4b2d8f;--side-on:#351f6b; }
+:root[data-pack="rose"] { --bg:#faeef1;--surface:#ffffff;--line:#f0d4db;--track:#f5dfe5;--field:#f8e6ea;--side:#a3274d;--side-on:#781a37; }
+@media (prefers-color-scheme: dark) { :root[data-pack="rose"]:not([data-theme="light"]) { --bg:#170a0e;--surface:#231116;--line:#3f1f28;--track:#301820;--field:#2a141b;--side:#1c0a10;--side-on:#35141f; } }
+:root[data-pack="rose"][data-theme="dark"] { --bg:#170a0e;--surface:#231116;--line:#3f1f28;--track:#301820;--field:#2a141b;--side:#1c0a10;--side-on:#35141f; }
+:root[data-pack="rose"][data-theme="light"] { --bg:#faeef1;--surface:#ffffff;--line:#f0d4db;--track:#f5dfe5;--field:#f8e6ea;--side:#a3274d;--side-on:#781a37; }
+:root[data-pack="slate"] { --bg:#eef0f3;--surface:#ffffff;--line:#d9dde3;--track:#e3e6eb;--field:#e8ebef;--side:#2b3544;--side-on:#1c2430; }
+@media (prefers-color-scheme: dark) { :root[data-pack="slate"]:not([data-theme="light"]) { --bg:#0d0f12;--surface:#16191e;--line:#272c34;--track:#1e2228;--field:#1b1f25;--side:#090b0d;--side-on:#1d222a; } }
+:root[data-pack="slate"][data-theme="dark"] { --bg:#0d0f12;--surface:#16191e;--line:#272c34;--track:#1e2228;--field:#1b1f25;--side:#090b0d;--side-on:#1d222a; }
+:root[data-pack="slate"][data-theme="light"] { --bg:#eef0f3;--surface:#ffffff;--line:#d9dde3;--track:#e3e6eb;--field:#e8ebef;--side:#2b3544;--side-on:#1c2430; }
+:root[data-pack="sand"] { --bg:#f4efe6;--surface:#fffdf8;--line:#e4dccb;--track:#ebe4d4;--field:#f0e9da;--side:#6b5638;--side-on:#4d3c25; }
+@media (prefers-color-scheme: dark) { :root[data-pack="sand"]:not([data-theme="light"]) { --bg:#131008;--surface:#1e1a10;--line:#362f1d;--track:#2a2517;--field:#252014;--side:#17120a;--side-on:#2e2615; } }
+:root[data-pack="sand"][data-theme="dark"] { --bg:#131008;--surface:#1e1a10;--line:#362f1d;--track:#2a2517;--field:#252014;--side:#17120a;--side-on:#2e2615; }
+:root[data-pack="sand"][data-theme="light"] { --bg:#f4efe6;--surface:#fffdf8;--line:#e4dccb;--track:#ebe4d4;--field:#f0e9da;--side:#6b5638;--side-on:#4d3c25; }
+:root[data-accent="cyan"] { --accent: #0e7490; --accent-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root[data-accent="cyan"]:not([data-theme="light"]) { --accent: #22d3ee; --accent-ink: #042a33; } }
+:root[data-accent="cyan"][data-theme="dark"] { --accent: #22d3ee; --accent-ink: #042a33; }
+:root[data-accent="red"] { --accent: #dc2626; --accent-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root[data-accent="red"]:not([data-theme="light"]) { --accent: #f87171; --accent-ink: #2e0707; } }
+:root[data-accent="red"][data-theme="dark"] { --accent: #f87171; --accent-ink: #2e0707; }
+:root[data-accent="gold"] { --accent: #a16207; --accent-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root[data-accent="gold"]:not([data-theme="light"]) { --accent: #facc15; --accent-ink: #2a2003; } }
+:root[data-accent="gold"][data-theme="dark"] { --accent: #facc15; --accent-ink: #2a2003; }
+:root[data-accent="slate"] { --accent: #475569; --accent-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root[data-accent="slate"]:not([data-theme="light"]) { --accent: #94a3b8; --accent-ink: #0b1220; } }
+:root[data-accent="slate"][data-theme="dark"] { --accent: #94a3b8; --accent-ink: #0b1220; }
 </style>
 
 <canvas id="confetti" aria-hidden="true"></canvas><div id="ptr" role="status">Pull to refresh</div>
@@ -1122,7 +1253,7 @@ body.lay-minimal .wkrow { display: none; }
     <a href="#settings" id="tabSettings" class="iconbtn gearbtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></a></div>
   </header>
 
-  <nav class="tabs" aria-label="Pages"><a href="#dashboard" id="tabDashboard">Dashboard</a><a href="#budget" id="tabBudget" aria-current="page">Budget</a><a href="#ledger" id="tabLedger">Ledger</a><a href="#reports" id="tabReports">Spending</a><a href="#calendar" id="tabCalendar">Calendar</a><button type="button" class="chip" id="arrangeBtn" aria-pressed="false">Rearrange</button><button type="button" class="chip" id="resetLayout" hidden>Reset layout</button></nav>
+  <nav class="tabs" aria-label="Pages"><a href="#dashboard" id="tabDashboard">Home</a><a href="#budget" id="tabBudget" aria-current="page">Budget</a><a href="#accounts" id="tabAccounts">Accounts</a><a href="#goals" id="tabGoals">Goals</a><a href="#ledger" id="tabLedger">Ledger</a><a href="#reports" id="tabReports">Spending</a><a href="#calendar" id="tabCalendar">Calendar</a><button type="button" class="chip" id="arrangeBtn" aria-pressed="false">Rearrange</button><button type="button" class="chip" id="resetLayout" hidden>Reset layout</button></nav>
   </div>
 
   <div id="arrangeBar" hidden>
@@ -1488,6 +1619,8 @@ body.lay-minimal .wkrow { display: none; }
   <section class="panel" data-pid="r-main" aria-label="Income versus spending">
     <header><h2>Spending</h2><div class="chartbar"><span class="legend2"><span><i class="sw inc"></i>Income</span><span><i class="sw exp"></i>Spending</span></span><button class="chip" id="chartToggle" type="button">View table</button></div></header>
     <div class="chips" id="chartMode" role="group" aria-label="Chart view"><button type="button" class="chip on" data-m="chart" aria-pressed="true">Income and spending</button><button type="button" class="chip" data-m="cats" aria-pressed="false">Spending by category</button><button type="button" class="chip" data-m="year" aria-pressed="false">Full year</button></div>
+    <div class="chips" id="cfPer" role="group" aria-label="Period" style="margin-bottom:10px"><button type="button" class="chip" data-p="m" aria-pressed="false">Monthly</button><button type="button" class="chip" data-p="q" aria-pressed="false">Quarterly</button><button type="button" class="chip" data-p="y" aria-pressed="false">Yearly</button><span class="label" id="cfWhen" style="margin-left:auto;align-self:center"></span></div>
+    <div class="cftiles" id="cfTiles"></div>
     <div id="catView" hidden></div>
     <div id="yearView" hidden></div>
     <div class="chartwrap" id="chartWrap"><svg id="chart" role="img" aria-label="Income and spending by month"></svg><div class="tip" id="chartTip" hidden></div></div>
@@ -1662,7 +1795,7 @@ body.lay-minimal .wkrow { display: none; }
       <div class="calwrap"><div class="calgrid calmini" id="dbCal" role="grid" aria-label="Month calendar"></div></div>
     </section>
         <section class="panel" data-pid="d-cats"><header><h2>Where the money went</h2><a class="label" href="#reports">See Spending</a></header><div id="dbCats"></div></section>
-        <section class="panel" data-pid="d-acct"><header><h2>Accounts</h2><a class="label" href="#budget">Manage</a></header><div id="dbAccts"></div></section>
+        <section class="panel" data-pid="d-acct"><header><h2>Accounts</h2><a class="label" href="#accounts">Manage</a></header><div id="dbAccts"></div></section>
         <section class="panel" data-pid="d-bills"><header><h2>Coming up</h2><a class="label" href="#calendar">Calendar</a></header><div id="dbBills"></div></section>
         <section class="panel" data-pid="d-recap"><header><h2 id="recapTitle">Month recap</h2><span class="label">Follows the month at the top</span></header><div id="dbRecap"></div></section>
         <section class="panel" data-pid="d-recent"><header><h2>Recent activity</h2><span class="label" id="dbPending"></span></header><div id="dbRecent"></div></section>
@@ -1677,9 +1810,9 @@ body.lay-minimal .wkrow { display: none; }
         <div class="field"><label class="label" for="sStart">Open on</label><select id="sStart"><option value="last">The page I used last</option><option value="dashboard">Dashboard</option><option value="budget">Budget</option><option value="ledger">Ledger</option><option value="reports">Spending</option><option value="calendar">Calendar</option></select></div>
         <div class="field"><label class="label" for="sWeek">Calendar week starts on</label><select id="sWeek"><option value="0">Sunday</option><option value="1">Monday</option></select></div>
         <div class="field"><label class="label" for="sCur">Currency</label><select id="sCur"></select></div>
-        <div class="field"><label class="label" for="sAccent">Accent colour</label><select id="sAccent"><option value="indigo">Indigo</option><option value="blue">Blue</option><option value="teal">Teal</option><option value="green">Green</option><option value="orange">Orange</option><option value="pink">Pink</option><option value="violet">Violet</option><option value="season">Seasonal (changes through the year)</option></select></div>
+        <div class="field"><label class="label" for="sAccent">Accent colour</label><select id="sAccent"><option value="indigo">Coral (default)</option><option value="blue">Blue</option><option value="teal">Teal</option><option value="green">Green</option><option value="orange">Orange</option><option value="pink">Pink</option><option value="violet">Violet</option><option value="cyan">Cyan</option><option value="red">Red</option><option value="gold">Gold</option><option value="slate">Slate</option><option value="season">Seasonal (changes through the year)</option></select></div>
         <div class="field"><span class="label">Rearrange panels</span><button type="button" class="small" id="setArrange">Start rearranging</button></div>
-        <div class="field"><label class="label" for="sPack">Theme pack</label><select id="sPack"><option value="default">Default</option><option value="paper">Paper</option><option value="midnight">Midnight</option><option value="mint">Mint</option><option value="mono">Mono</option></select></div>
+        <div class="field"><label class="label" for="sPack">Theme pack</label><select id="sPack"><option value="default">Default</option><option value="paper">Paper</option><option value="midnight">Midnight</option><option value="mint">Mint</option><option value="mono">Mono</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="grape">Grape</option><option value="rose">Rose</option><option value="slate">Slate</option><option value="sand">Sand</option></select></div>
         <div class="field"><label class="label" for="sFont">Font</label><select id="sFont"><option value="clean">Clean</option><option value="rounded">Rounded</option><option value="serif">Serif</option></select></div>
         <div class="field"><label class="label" for="sLayout">Layout style</label><select id="sLayout"><option value="classic">Classic</option><option value="minimal">Minimal</option><option value="dense">Dense</option></select></div>
         <div class="field"><label class="label" for="sRound">Round-up savings</label><select id="sRound"></select></div>
@@ -1698,8 +1831,9 @@ body.lay-minimal .wkrow { display: none; }
       <div class="label" style="margin-top:16px">Example entries</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="chip" id="addExamples" type="button">Add example accounts, debts, goals, IOUs, bills and entries</button><button class="chip" id="rmExamples" type="button">Remove example entries</button><button class="chip" id="rndExamples" type="button">New random budget</button></div>
       <div class="label" style="margin-top:16px">Import from a spreadsheet file</div>
-      <p class="smallnote" style="margin:4px 0 6px">Adds entries, transfers and accounts from an import file. Nothing is replaced. Entries already here (same date, amount, name and account) are skipped.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="impFile" accept=".json,application/json" aria-label="Import file"><button class="chip" id="impGo" type="button">Import</button></div>
+      <p class="smallnote" style="margin:4px 0 6px">Adds entries, transfers and accounts from an import file, or entries from a bank CSV with Date, Description, Category and Amount columns. Nothing is replaced. Entries already here (same date, amount, name and account) are skipped.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="file" id="impFile" accept=".json,.csv,application/json,text/csv" aria-label="Import file"><button class="chip" id="impGo" type="button">Import</button></div>
+      <div class="field" style="margin-top:8px;max-width:22rem"><label class="label" for="impAcct">For a CSV, put the entries in this account</label><select id="impAcct"></select></div>
       <div id="impMsg" class="smallnote" role="status"></div>
       <div class="label" style="margin-top:16px">Export for a spreadsheet</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="chip" id="csvMonth" type="button">This month (CSV)</button><button class="chip" id="csvAll" type="button">All entries (CSV)</button></div>
@@ -2513,7 +2647,7 @@ body.lay-minimal .wkrow { display: none; }
   }
   function applyTx(t) {
     t.ad = 0;
-    if (t.status === 'pending') return;
+    if (t.bank || t.status === 'pending') return;
     var a = t.acct ? accById(t.acct) : null;
     if (a) t.ad = applyDelta(a, txDelta(a, t.type, t.amt));
   }
@@ -3126,7 +3260,21 @@ body.lay-minimal .wkrow { display: none; }
     r = Math.min(r, h, w / 2);
     return 'M' + x + ',' + (y + h) + 'L' + x + ',' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'L' + (x + w - r) + ',' + y + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'L' + (x + w) + ',' + (y + h) + 'Z';
   }
+  // This month's four headline numbers on the Spending page: income, expenses, savings and savings rate.
+  function renderCfTiles() {
+    var el = $('cfTiles'); if (!el) return;
+    var per = state.settings.cfPer || 'm', inc = 0, exp = 0, y = view.slice(0, 4), q = Math.floor((+view.slice(5, 7) - 1) / 3);
+    var inPer = function (d) { return per === 'y' ? d.slice(0, 4) === y : per === 'q' ? d.slice(0, 4) === y && Math.floor((+d.slice(5, 7) - 1) / 3) === q : d.slice(0, 7) === view; };
+    Array.prototype.forEach.call($('cfPer').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.p === per); b.setAttribute('aria-pressed', b.dataset.p === per ? 'true' : 'false'); });
+    $('cfWhen').textContent = per === 'y' ? y : per === 'q' ? 'Q' + (q + 1) + ' ' + y : new Date(+y, +view.slice(5, 7) - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    state.tx.forEach(function (t) { if (!inPer(t.date)) return; if (t.type === 'income') inc += t.amt; else exp += t.amt; });
+    var net = Math.round((inc - exp) * 100) / 100, rate = inc > 0 ? Math.round(net / inc * 1000) / 10 : 0;
+    var tile = function (v, l, cls) { return '<div class="cft"><div class="v num ' + (cls || '') + '">' + v + '</div><div class="l">' + l + '</div></div>'; };
+    el.innerHTML = tile(money0.format(inc), 'Income') + tile(money0.format(exp), 'Expenses') + tile(money0.format(net), 'Total savings', net < 0 ? 'neg' : '') + tile(rate + '%', 'Savings rate', rate < 0 ? 'neg' : '');
+  }
+  $('cfPer').addEventListener('click', function (e) { var b = e.target.closest('button[data-p]'); if (!b) return; state.settings.cfPer = b.dataset.p; save(); renderCfTiles(); });
   function renderChart() {
+    renderCfTiles();
     var data = chartData(), cur = data[data.length - 1];
     var net = cur.inc - cur.exp;
     var empty = data.every(function (d) { return !d.inc && !d.exp; });
@@ -3368,7 +3516,7 @@ body.lay-minimal .wkrow { display: none; }
     var dl = e.target.closest('.evdel'); if (dl) { state.events = state.events.filter(function (x) { return x.id !== dl.dataset.id; }); if (editingEv === dl.dataset.id) evReset(); save(); renderCalendar(); toast('Event removed'); return; }
     var pd = e.target.closest('.paydel'); if (pd) { state.settings.paySkip = (state.settings.paySkip || []).concat(pd.dataset.date); save(); render(); toast('Payday removed. Undo brings it back.'); return; }
     if (e.target.closest('.payall')) { delete state.settings.payNext; state.settings.paySkip = []; save(); render(); toast('All paydays removed. Set a next payday in the Paycheck planner to bring them back. Undo works too.'); return; }
-    var be = e.target.closest('.agedit'); if (be) { editingBill = be.dataset.id; renderCalendar(); var i = $('be-n'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); } }
+    var be = e.target.closest('.agedit'); if (be) { editingBill = be.dataset.id; onRecurring(function () { renderCalendar(); var i = $('be-n'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); } }); }
   });
   $('evClearBtn').addEventListener('click', function () {
     var all = state.events.length, mo = state.events.filter(function (x) { return x.date.slice(0, 7) === view; }).length, r = $('evClearRow');
@@ -3630,7 +3778,7 @@ body.lay-minimal .wkrow { display: none; }
     renderBackupBanner();
     var mk = todayStr.slice(0, 7), offs = (state.settings.alertOff || []).filter(function (k) { return k.slice(-7) === mk; });
     var all = alertsList(), list = all.filter(function (a) { return offs.indexOf(a.text + '|' + mk) < 0; }), nOff = all.length - list.length, tab = $('tabDashboard');
-    tab.innerHTML = 'Dashboard' + (list.length ? '<span class="badge" aria-label="' + list.length + ' alerts">' + list.length + '</span>' : '');
+    tab.innerHTML = 'Home' + (list.length ? '<span class="badge" aria-label="' + list.length + ' alerts">' + list.length + '</span>' : '');
     var pan = $('dbAlertsPanel'); pan.hidden = !list.length;
     $('dbAlertCount').textContent = list.length + (list.length === 1 ? ' item' : ' items');
     var capped = list.slice(0, 8), lim = capped.length;
@@ -5558,7 +5706,7 @@ body.lay-minimal .wkrow { display: none; }
         var ds = day.dataset.date;
         return [
           { label: 'Add an entry on this day', run: function () { goPage('tabLedger'); setTimeout(function () { $('tDate').value = ds; $('txForm').scrollIntoView({ block: 'center' }); $('tAmt').focus(); }, 120); } },
-          { label: 'Add a bill on this day', run: function () { openFold('billForm'); $('bDay').value = +ds.slice(8, 10); var n = $('bName'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); } } }
+          { label: 'Add a bill on this day', run: function () { onRecurring(function () { openFold('billForm'); $('bDay').value = +ds.slice(8, 10); var n = $('bName'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); } }); } }
         ];
       }
       return null;
@@ -5849,7 +5997,7 @@ body.lay-minimal .wkrow { display: none; }
     if (sk) { var a = accById(sk.dataset.id); if (a) { a.remindSkip = todayStr.slice(0, 7); save(); render(); toast('Okay. Reminding again next month.'); } return; }
     if (!pc) return;
     var card = accById(pc.dataset.id); if (!card) return;
-    location.hash = '#budget';
+    location.hash = '#accounts';
     setTimeout(function () {
       var src = state.accounts.filter(function (x) { return x.type !== 'Credit card'; });
       var from = src.filter(function (x) { return x.type === 'Checking'; })[0] || src[0];
@@ -6243,9 +6391,9 @@ body.lay-minimal .wkrow { display: none; }
     }
     if (it.kind === 'xfer') { view = it.month; render(); go('#ledger', function () { return $('txList'); }); return; }
     if (it.kind === 'bill') { go('#calendar', function () { return $('bills'); }); return; }
-    if (it.kind === 'acct') { go('#budget', function () { return $('accounts'); }); return; }
-    if (it.kind === 'debt') { go('#budget', function () { return $('debts'); }); return; }
-    if (it.kind === 'goal') { go('#budget', function () { return $('goalList'); }); return; }
+    if (it.kind === 'acct') { go('#accounts', function () { return $('accounts'); }); return; }
+    if (it.kind === 'debt') { go('#accounts', function () { return $('debts'); }); return; }
+    if (it.kind === 'goal') { go('#goals', function () { return $('goalList'); }); return; }
     if (it.kind === 'cat') { go('#budget', function () { return $('cats'); }); }
   }
   $('searchBtn').addEventListener('click', sOpen); $('searchClose').addEventListener('click', sClose);
@@ -7413,11 +7561,52 @@ body.lay-minimal .wkrow { display: none; }
     impMsg('Imported ' + added.tx + ' entries and ' + added.xf + ' transfers. New accounts: ' + added.acc + '. New categories: ' + added.cat + '. Skipped as already here: ' + added.skip + '.');
     toast('Imported');
   }
+  // Parse CSV text into rows of cells (quotes and commas inside quotes handled).
+  function parseCSV(t) {
+    var rows = [], row = [], cell = '', q = false, i = 0, c;
+    t = t.replace(/^\uFEFF/, '');
+    for (; i < t.length; i++) {
+      c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(function (x) { return x.trim(); })) rows.push(row); row = []; }
+      else cell += c;
+    }
+    row.push(cell); if (row.some(function (x) { return x.trim(); })) rows.push(row);
+    return rows;
+  }
+  function csvToImport(text) {
+    var rows = parseCSV(text); if (rows.length < 2) return null;
+    var h = rows[0].map(function (x) { return x.trim().toLowerCase(); });
+    var col = function (names) { for (var k = 0; k < names.length; k++) { var ix = h.indexOf(names[k]); if (ix > -1) return ix; } return -1; };
+    var cd = col(['date', 'posted date', 'transaction date']), cn = col(['description', 'name', 'merchant', 'payee']), cc = col(['category']), ca = col(['amount']), ct = col(['type']);
+    if (cd < 0 || ca < 0) return null;
+    var acct = $('impAcct').value, an = acct ? (accById(acct) || {}).name : '', items = [], bad = 0, anyNeg = false;
+    rows.slice(1).forEach(function (r) {
+      var a = parseFloat(String(r[ca] || '').replace(/[$,\s]/g, '').replace(/^\((.*)\)$/, '-$1')); if (a < 0) anyNeg = true;
+      var d = String(r[cd] || '').trim(), m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) d = m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+      var ok = /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d + 'T00:00:00')) && isFinite(a) && a !== 0 && Math.abs(a) <= 10000000;
+      items.push({ ok: ok, d: d, a: a, desc: String(r[cn] || '').trim().slice(0, 80), cat: String(r[cc] || '').trim().slice(0, 40), type: ct > -1 ? String(r[ct] || '').trim().toLowerCase() : '' });
+    });
+    var tx = [];
+    items.forEach(function (x) {
+      if (!x.ok) { bad++; return; }
+      var inc = x.type ? /income|credit|deposit/.test(x.type) : (anyNeg ? x.a > 0 : false);
+      tx.push({ date: x.d, desc: x.desc || 'Imported', cat: x.cat, amt: Math.round(Math.abs(x.a) * 100) / 100, type: inc ? 'income' : 'expense', acct: an });
+    });
+    return { tx: tx, accounts: [], transfers: [], bad: bad };
+  }
   $('impGo').addEventListener('click', function () {
     var f = $('impFile').files && $('impFile').files[0];
     if (!f) { impMsg('Choose the import file first.'); return; }
     var rd = new FileReader();
-    rd.onload = function () { var o = null; try { o = JSON.parse(rd.result); } catch (e) { } runImport(o); };
+    rd.onload = function () {
+      var o = null; try { o = JSON.parse(rd.result); } catch (e) { }
+      if (!o) { o = csvToImport(String(rd.result)); if (!o) { impMsg('That file is not a JSON import file or a CSV with Date and Amount columns.'); return; } var bad = o.bad; runImport(o); if (bad) impMsg($('impMsg').textContent + ' Rows I could not read: ' + bad + '.'); return; }
+      runImport(o);
+    };
     rd.onerror = function () { impMsg('Could not read that file.'); };
     rd.readAsText(f);
   });
@@ -7540,6 +7729,7 @@ body.lay-minimal .wkrow { display: none; }
     var on = !!cloud.auth; shSync(on);
     $('acOutBox').hidden = on; $('acInBox').hidden = !on;
     $('acStatus').textContent = C_STATUS[cloud.status] || '';
+    if (on && window.tallyPlLoad && !cloud.plLoaded) { cloud.plLoaded = 1; window.tallyPlLoad(); }
     if (on) { $('acWho').textContent = cloud.auth.email || 'your account'; $('syncStatus').textContent = C_STATUS[cloud.status] || ''; }
     $('footNote').textContent = on ? 'Entries are saved on this device and synced to your account. Only you can see them, and your other devices show the same budget.' : 'Entries are saved on this device. Sign in under Settings to keep them and see the same budget on your other devices.';
   }
@@ -7747,7 +7937,9 @@ body.lay-minimal .wkrow { display: none; }
       '<div class="field"><label class="label" for="acPass">Password</label><input id="acPass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>' +
       '<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="primary small" type="submit" id="acIn">Sign in</button><button class="chip" type="button" id="acUp">Create account</button><button class="linkbtn" type="button" id="acForgot">Forgot password</button></div></form></div>' +
       '<div id="acInBox" hidden><p style="margin:0 0 4px">Signed in as <strong id="acWho"></strong></p><p class="smallnote" style="margin:0 0 10px">Your budget is saved to your account after every change.</p>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" type="button" id="acNow">Sync now</button><button class="chip" type="button" id="acOut">Sign out</button></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" type="button" id="acNow">Sync now</button><button class="chip" type="button" id="acOut">Sign out</button></div>' +
+      '<div id="plBox" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)"><div class="label">Bank connections</div><p class="smallnote" style="margin:4px 0 8px">Link a bank with Plaid to bring in balances and transactions. Needs the server setup in plaid-setup.md.</p><div id="plList"></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="chip" type="button" id="plAdd">Connect a bank</button><button class="chip" type="button" id="plSync">Sync banks</button></div><div class="smallnote" id="plMsg" role="status" style="margin-top:6px"></div></div></div>' +
       '<div class="label" id="acMsg" role="status" style="margin-top:8px"></div>';
     $('setReports').parentNode.insertBefore(acSec, $('setReports'));
     SETTING_ITEMS.push({ name: 'Account', sub: 'Sign in to keep your entries', id: 'acEmail', words: 'login log sign in out account password email sync cloud devices' });
@@ -7758,6 +7950,99 @@ body.lay-minimal .wkrow { display: none; }
       cReq('POST', '/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: email }).then(function () { cMsg('If that email has an account, a reset link is on its way.'); }, function (e) { cMsg(cFriendly(e)); });
     });
     $('acNow').addEventListener('click', function () { cMsg(''); cloud.ready = false; cSync(); });
+
+    // ---- bank connections (Plaid) ----
+    var plBusy = false;
+    function plMsg(t) { var m = $('plMsg'); if (m) m.textContent = t || ''; }
+    function pReq(body) { return cToken().then(function (t) { return cReq('POST', '/functions/v1/plaid', body, t); }); }
+    function plErr(e) { return /404|not found/i.test((e && e.message) || '') || (e && e.status === 404) ? 'The bank server is not set up yet. Follow plaid-setup.md.' : ((e && e.message) || 'Something went wrong.'); }
+    function plLoad() {
+      pReq({ action: 'items' }).then(function (j) {
+        var el = $('plList'); if (!el) return;
+        el.innerHTML = (j.items || []).map(function (i) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0"><span>' + esc(i.institution_name || 'Bank') + '</span><button class="linkbtn plrm" type="button" data-id="' + esc(i.item_id) + '">Disconnect</button></div>'; }).join('') || '<div class="smallnote">No banks connected.</div>';
+      }, function () { /* function not deployed yet: stay quiet until the user taps a button */ });
+    }
+    var plCat = function (p) {
+      if (!p) return '';
+      var n = String(p).toLowerCase().replace(/_/g, ' '); n = n.charAt(0).toUpperCase() + n.slice(1);
+      var c = state.cats.filter(function (x) { return x.name.toLowerCase() === n.toLowerCase(); })[0];
+      if (!c) { c = { id: uid(), name: n, limit: 0 }; state.cats.push(c); }
+      return c.id;
+    };
+    function plApply(items) {
+      var st = { add: 0, mod: 0, rem: 0, acc: 0, err: '' };
+      var types = { credit: 'Credit card', depository: 'Checking' };
+      items.forEach(function (it) {
+        if (it.error) { st.err = it.error; return; }
+        if (!it.ready) { st.err = 'Your bank is still preparing the data. Try again in a minute.'; return; }
+        var map = {};
+        (it.accounts || []).forEach(function (pa) {
+          var a = state.accounts.filter(function (x) { return x.plaidId === pa.account_id; })[0];
+          var type = pa.type === 'credit' ? 'Credit card' : pa.type === 'depository' ? (/saving|cd|money market/.test(pa.subtype || '') ? 'Savings' : 'Checking') : null;
+          var cur = pa.balances && typeof pa.balances.current === 'number' ? pa.balances.current : null;
+          if (!a) {
+            if (!type) return;
+            a = { id: uid(), name: ((it.institution ? it.institution + ' ' : '') + (pa.name || 'Account') + (pa.mask ? ' \u00B7\u00B7\u00B7\u00B7' + pa.mask : '')).slice(0, 60), type: type, balance: 0, limit: type === 'Credit card' && pa.balances && pa.balances.limit > 0 ? pa.balances.limit : 0, updated: todayStr, plaidId: pa.account_id };
+            state.accounts.push(a); st.acc++;
+          }
+          if (cur !== null) { a.balance = Math.round(cur * 100) / 100; a.updated = todayStr; }
+          map[pa.account_id] = a;
+        });
+        var toTx = function (x, t) {
+          var amt = Math.round(Math.abs(x.amount) * 100) / 100;
+          t.date = x.date; t.desc = String(x.merchant_name || x.name || 'Bank entry').slice(0, 80); t.cat = plCat(x.category); t.amt = amt; t.type = x.amount > 0 ? 'expense' : 'income'; t.tags = x.pending ? ['bank', 'pending'] : ['bank'];
+          return t;
+        };
+        var have = {}; state.tx.forEach(function (t) { if (t.plaidTx) have[t.plaidTx] = t; });
+        it.added.forEach(function (x) {
+          var a = map[x.account_id]; if (!a || have[x.transaction_id] || !x.amount || Math.abs(x.amount) > 10000000) return;
+          var t = toTx(x, { id: uid(), acct: a.id, ad: 0, status: 'approved', at: Date.now(), bank: true, plaidTx: x.transaction_id });
+          state.tx.push(t); have[x.transaction_id] = t; st.add++;
+        });
+        it.modified.forEach(function (x) { var t = have[x.transaction_id]; if (t && x.amount && Math.abs(x.amount) <= 10000000) { toTx(x, t); st.mod++; } });
+        var gone = {}; (it.removed || []).forEach(function (id) { if (have[id]) gone[id] = 1; });
+        if (Object.keys(gone).length) { state.tx = state.tx.filter(function (t) { return !(t.plaidTx && gone[t.plaidTx]); }); st.rem = Object.keys(gone).length; }
+      });
+      return st;
+    }
+    function plSync(itemId) {
+      if (plBusy) return Promise.resolve(); plBusy = true; plMsg('Syncing\u2026');
+      return pReq({ action: 'sync', item_id: itemId || undefined }).then(function (j) {
+        var items = j.items || [], st = plApply(items);
+        if (st.add || st.mod || st.rem || st.acc) { save(); render(); }
+        return Promise.all(items.filter(function (i) { return i.ready && !i.error && i.next_cursor; }).map(function (i) { return pReq({ action: 'ack', item_id: i.item_id, cursor: i.next_cursor }); })).then(function () {
+          plMsg(st.err ? st.err : 'Done. ' + st.add + ' new, ' + st.mod + ' changed, ' + st.rem + ' removed' + (st.acc ? ', ' + st.acc + ' new accounts' : '') + '.');
+        });
+      }).catch(function (e) { plMsg(plErr(e)); }).then(function () { plBusy = false; });
+    }
+    function plLoadScript() {
+      return new Promise(function (res, rej) {
+        if (window.Plaid) { res(); return; }
+        var s = document.createElement('script'); s.src = 'https://cdn.plaid.com/link/v2/stable/link-initialize.js'; s.onload = res; s.onerror = function () { rej(new Error('Could not load Plaid. Check your connection.')); };
+        document.head.appendChild(s);
+      });
+    }
+    $('plAdd').addEventListener('click', function () {
+      plMsg('Opening\u2026');
+      Promise.all([pReq({ action: 'link_token' }), plLoadScript()]).then(function (r) {
+        plMsg('');
+        window.Plaid.create({
+          token: r[0].link_token,
+          onSuccess: function (pub, meta) {
+            plMsg('Connecting\u2026');
+            pReq({ action: 'exchange', public_token: pub, institution: meta && meta.institution ? { name: meta.institution.name } : {} }).then(function (x) { plLoad(); return plSync(x.item_id); }).catch(function (e) { plMsg(plErr(e)); });
+          },
+          onExit: function () { plMsg(''); }
+        }).open();
+      }).catch(function (e) { plMsg(plErr(e)); });
+    });
+    $('plSync').addEventListener('click', function () { plSync(); });
+    $('plList').addEventListener('click', function (e) {
+      var b = e.target.closest('.plrm'); if (!b) return;
+      if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again to disconnect'; setTimeout(function () { if (b.isConnected) { b.dataset.armed = ''; b.textContent = 'Disconnect'; } }, 5000); return; }
+      pReq({ action: 'remove', item_id: b.dataset.id }).then(function () { plMsg('Disconnected. Entries already imported stay in your Ledger.'); plLoad(); }).catch(function (er) { plMsg(plErr(er)); });
+    });
+    window.tallyPlLoad = plLoad; plLoad();
     function cDoSignOut() {
       var t = cloud.auth && cloud.auth.at; if (t) cReq('POST', '/auth/v1/logout', null, t).catch(function () {});
       clearTimeout(cloud.timer); cStoreAuth(null); onSaved = null; cloud.ready = false;
@@ -7789,6 +8074,7 @@ body.lay-minimal .wkrow { display: none; }
     $('sStart').value = state.settings.start; $('sWeek').value = String(state.settings.weekStart); $('sStatus').value = state.settings.defStatus;
     $('tStatus').value = state.settings.defStatus;
     $('sCur').value = state.settings.currency; $('sRoll').value = state.settings.rollover ? 'on' : 'off';
+    var ia = $('impAcct'), iv = ia.value; ia.innerHTML = '<option value="">No account (just log them)</option>' + state.accounts.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + '</option>'; }).join(''); ia.value = iv;
     $('sAccent').value = state.settings.accent || 'indigo'; $('sCompact').value = state.settings.compact ? 'on' : 'off'; $('sFeel').value = state.settings.feel || 'haptic'; $('sAutoGoals').value = state.settings.autoGoals ? 'on' : 'off'; $('sLayout').value = state.settings.layout || 'classic'; $('sPack').value = state.settings.pack || 'default'; $('sFont').value = state.settings.font || 'clean'; $('sName').value = state.settings.appName || ''; applyLook();
   }
   function applyName() {
@@ -7832,21 +8118,38 @@ body.lay-minimal .wkrow { display: none; }
   });
 
   var lastPage = null;
+  // The Budget page holds three tabs: each panel belongs to one group, the others are hidden.
+  var BGRP = { 'b-cats': 'budget', 'b-targets': 'budget', 'b-hours': 'budget', 'b-acct': 'accounts', 'b-inv': 'accounts', 'b-util': 'accounts', 'b-proj': 'accounts', 'b-goals': 'goals', 'b-chal': 'goals', 'b-watch': 'goals' };
+  function applyGrp(g) {
+    var pg = $('pageBudget');
+    pg.querySelectorAll('section.panel').forEach(function (p) { var id = p.getAttribute('data-pid'); p.classList.toggle('grpoff', (id ? (BGRP[id] || 'budget') : 'budget') !== g); });
+    pg.querySelectorAll('.foldall').forEach(function (e) { e.classList.toggle('grpoff', g !== 'budget'); });
+    pg.querySelectorAll('#budgetCols > .stack, #budgetTop, #budgetBot').forEach(function (st) { st.classList.toggle('grpempty', !st.querySelector(':scope > section.panel:not(.grpoff)')); });
+  }
+  function applyCalGrp(g) {
+    var pg = $('pageCalendar'); if (!pg) return;
+    pg.querySelectorAll('section.panel').forEach(function (p) { var rec = p.getAttribute('data-pid') === 'c-bills'; p.classList.remove('grpoff'); });
+  }
+  // Bills are back on the Calendar page; kept as a hook so callers need no change.
+  function onRecurring(fn) { fn(); }
   function route() {
     var h = location.hash, saved = ''; try { saved = localStorage.getItem('tally-budget-page') || ''; } catch (e) {}
     var pref = state.settings.start !== 'last' ? state.settings.start : saved;
-    var which = h ? (h === '#reports' ? 'reports' : h === '#calendar' ? 'calendar' : h === '#dashboard' ? 'dashboard' : h === '#settings' ? 'settings' : h === '#ledger' ? 'ledger' : 'budget') : (['dashboard', 'budget', 'ledger', 'reports', 'calendar', 'settings'].indexOf(pref) > -1 ? pref : 'dashboard');
+    var grp = h === '#accounts' ? 'accounts' : h === '#goals' ? 'goals' : 'budget', cgrp = h === '#recurring' ? 'recurring' : 'calendar';
+    var which = h ? (h === '#accounts' || h === '#goals' ? 'budget' : h === '#reports' ? 'reports' : h === '#calendar' || h === '#recurring' ? 'calendar' : h === '#dashboard' ? 'dashboard' : h === '#settings' ? 'settings' : h === '#ledger' ? 'ledger' : 'budget') : (['dashboard', 'budget', 'ledger', 'reports', 'calendar', 'settings'].indexOf(pref) > -1 ? pref : 'dashboard');
     try { localStorage.setItem('tally-budget-page', which); } catch (e) {}
     $('pageDashboard').hidden = which !== 'dashboard'; $('pageSettings').hidden = which !== 'settings'; $('pageBudget').hidden = which !== 'budget'; $('pageLedger').hidden = which !== 'ledger'; $('pageReports').hidden = which !== 'reports'; $('pageCalendar').hidden = which !== 'calendar';
     [['dashboard', 'tabDashboard'], ['settings', 'tabSettings'], ['budget', 'tabBudget'], ['ledger', 'tabLedger'], ['reports', 'tabReports'], ['calendar', 'tabCalendar']].forEach(function (t) { if (t[0] === which) $(t[1]).setAttribute('aria-current', 'page'); else $(t[1]).removeAttribute('aria-current'); });
     (function () { var pg = $({ dashboard: 'pageDashboard', settings: 'pageSettings', budget: 'pageBudget', ledger: 'pageLedger', reports: 'pageReports', calendar: 'pageCalendar' }[which] || 'pageBudget'); if (pg && lastPage !== which) { pg.classList.remove('pgin'); void pg.offsetWidth; pg.classList.add('pgin'); } lastPage = which; })();
+    applyCalGrp(cgrp); [['tabCalendar', 'calendar'], ['tabRecurring', 'recurring']].forEach(function (t) { var el = $(t[0]); if (!el) return; if (which === 'calendar' && cgrp === t[1]) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
+    applyGrp(which === 'budget' ? grp : 'budget'); ['tabBudget', 'tabAccounts', 'tabGoals'].forEach(function (id) { var t = $(id); if (!t) return; if (which === 'budget' && id === ({ budget: 'tabBudget', accounts: 'tabAccounts', goals: 'tabGoals' })[grp]) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
     if (which === 'reports') renderChart();
     if (which === 'calendar') renderCalendar();
     if (which === 'dashboard') { ['dbLeft', 'dbSpent', 'dbNet', 'dbDebt'].forEach(function (id) { if ($(id)) $(id)._v = null; }); renderDashboard(); animateTiles(); }
     $('arrangeBtn').hidden = !(which === 'dashboard' || which === 'budget' || which === 'ledger' || which === 'reports' || which === 'calendar'); if ($('arrangeBtn').hidden && arranging) setArranging(false);
   }
   window.addEventListener('hashchange', route);
-  ['tabDashboard', 'tabBudget', 'tabLedger', 'tabReports', 'tabCalendar', 'tabSettings'].forEach(function (id) {
+  ['tabDashboard', 'tabBudget', 'tabAccounts', 'tabGoals', 'tabLedger', 'tabReports', 'tabCalendar', 'tabRecurring', 'tabSettings'].forEach(function (id) {
     var t = $(id); if (t) t.addEventListener('click', function (e) { if (e.isTrusted) window.scrollTo(0, 0); });
   });
 
