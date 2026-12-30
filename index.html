@@ -7955,7 +7955,7 @@ h2 { font-size: 0.95rem; }
     var plBusy = false;
     function plMsg(t) { var m = $('plMsg'); if (m) m.textContent = t || ''; }
     function pReq(body) { return cToken().then(function (t) { return cReq('POST', '/functions/v1/plaid', body, t); }); }
-    function plErr(e) { return /404|not found/i.test((e && e.message) || '') || (e && e.status === 404) ? 'The bank server is not set up yet. Follow plaid-setup.md.' : ((e && e.message) || 'Something went wrong.'); }
+    function plErr(e) { if (e && /NetworkError|Failed to fetch|Load failed/i.test(e.message || '')) return 'Could not reach the bank server. In Supabase, check the function is named plaid, is deployed, and has Verify JWT turned off (see plaid-setup.md).'; return /404|not found/i.test((e && e.message) || '') || (e && e.status === 404) ? 'The bank server is not set up yet. Follow plaid-setup.md.' : ((e && e.message) || 'Something went wrong.'); }
     function plLoad() {
       pReq({ action: 'items' }).then(function (j) {
         var el = $('plList'); if (!el) return;
