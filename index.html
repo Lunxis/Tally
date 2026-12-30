@@ -2433,7 +2433,7 @@ body.lay-minimal .wkrow { display: none; }
       ledgerFilter = 'all'; if (date.slice(0, 7) !== view) view = date.slice(0, 7);
       $('tAmt').value = ''; $('tDesc').value = ''; $('tTags').value = ''; $('tIsPay').checked = false; setType(); save(); render(); $('tAmt').focus(); toast(topped2 > 0 ? 'Paycheck logged. ' + money.format(topped2) + ' added to your goals' : 'Paycheck logged'); return;
     }
-    if (!(amt > 0)) err = 'Enter an amount greater than zero.';
+    if (!(amt > 0 && amt <= 1e7)) err = amt > 1e7 ? 'That amount is too large. Check for an extra zero.' : 'Enter an amount greater than zero.';
     else if (!date) err = 'Pick a date.';
     else if ((type === 'expense' || isAlloc) && !cat) err = 'Add a category first.';
     $('txErr').textContent = err; if (err) return;
@@ -2580,7 +2580,7 @@ body.lay-minimal .wkrow { display: none; }
     var t = state.tx.filter(function (x) { return x.id === e.target.dataset.id; })[0]; if (!t) return;
     var type = $('eType').value, amt = parseFloat($('eAmt').value), date = $('eDate').value, cat = $('eCat').value;
     var err = '';
-    if (!(amt > 0)) err = 'Enter an amount greater than zero.';
+    if (!(amt > 0 && amt <= 1e7)) err = amt > 1e7 ? 'That amount is too large. Check for an extra zero.' : 'Enter an amount greater than zero.';
     else if (!date) err = 'Pick a date.';
     else if (type === 'expense' && !cat) err = 'Add a category first.';
     $('eErr').textContent = err; if (err) return;
@@ -2862,7 +2862,7 @@ body.lay-minimal .wkrow { display: none; }
     if (state.accounts.length < 2) err = 'Add at least two accounts first.';
     else if (!fa || !ta) err = 'Choose both accounts.';
     else if (fa.id === ta.id) err = 'Choose two different accounts.';
-    else if (!(amt > 0)) err = 'Enter an amount greater than zero.';
+    else if (!(amt > 0 && amt <= 1e7)) err = amt > 1e7 ? 'That amount is too large. Check for an extra zero.' : 'Enter an amount greater than zero.';
     else if (!date) err = 'Pick a date.';
     $('xErr').textContent = err; if (err) return;
     amt = Math.round(amt * 100) / 100;
@@ -2895,7 +2895,7 @@ body.lay-minimal .wkrow { display: none; }
     var f = e.target.closest('.alloedit'); if (!f) return; e.preventDefault();
     var a = state.allocs.filter(function (x) { return x.id === f.dataset.id; })[0]; if (!a) return;
     var cat = f.querySelector('.aec').value, amt = parseFloat(f.querySelector('.aea').value), date = f.querySelector('.aed').value, err = '';
-    if (!cat) err = 'Choose a category.'; else if (!(amt > 0)) err = 'Enter an amount greater than zero.'; else if (!date) err = 'Pick a date.';
+    if (!cat) err = 'Choose a category.'; else if (!(amt > 0 && amt <= 1e7)) err = amt > 1e7 ? 'That amount is too large. Check for an extra zero.' : 'Enter an amount greater than zero.'; else if (!date) err = 'Pick a date.';
     if (err) { f.querySelector('.aeerr').textContent = err; return; }
     a.cat = cat; a.amt = Math.round(amt * 100) / 100; a.date = date; a.note = f.querySelector('.aen').value.trim();
     editingAlloc = null; if (date.slice(0, 7) !== view) view = date.slice(0, 7); save(); render(); toast('Allocation updated');
@@ -3056,7 +3056,9 @@ body.lay-minimal .wkrow { display: none; }
   });
   $('debts').addEventListener('click', function (e) {
     var b = e.target.closest('.deldebt'); if (!b) return;
+    var gone = state.debts.filter(function (d) { return d.id === b.dataset.id; })[0];
     state.debts = state.debts.filter(function (d) { return d.id !== b.dataset.id; }); save(); render();
+    if (gone && gone.acct && accById(gone.acct)) toast('Removed. The card is still in Accounts. Remove it there too if you are done with it.');
   });
   $('dKind').addEventListener('change', function () { $('dLimitField').hidden = this.value !== 'Credit card'; });
   $('debtForm').addEventListener('submit', function (e) {
@@ -5943,7 +5945,7 @@ body.lay-minimal .wkrow { display: none; }
   $('catMove').addEventListener('submit', function (e) {
     if (e.target.id !== 'mvForm') return; e.preventDefault();
     var f = $('mvFrom').value, to = $('mvTo').value, amt = Math.round((parseFloat($('mvAmt').value) || 0) * 100) / 100, err = '';
-    if (!(amt > 0)) err = 'Enter an amount greater than zero.'; else if (f === to) err = 'Choose two different places.';
+    if (!(amt > 0 && amt <= 1e7)) err = amt > 1e7 ? 'That amount is too large. Check for an extra zero.' : 'Enter an amount greater than zero.'; else if (f === to) err = 'Choose two different places.';
     $('mvErr').textContent = err; if (err) return;
     var date = view === todayStr.slice(0, 7) ? todayStr : view + '-01', at = Date.now(), nm = function (id) { var c = state.cats[catIndex(id)]; return c ? c.name : 'Available to budget'; };
     envTouch(date);
@@ -5974,7 +5976,7 @@ body.lay-minimal .wkrow { display: none; }
     $('alRows').innerHTML = h || '<div class="empty">Add a category first.</div>';
   }
   function alSum() {
-    var tot = 0; document.querySelectorAll('#alRows .alin').forEach(function (i) { tot += parseFloat(i.value) || 0; });
+    var tot = 0; document.querySelectorAll('#alRows .alin').forEach(function (i) { tot += Math.max(0, parseFloat(i.value) || 0); });
     tot = Math.round(tot * 100) / 100;
     var amt = parseFloat($('alAmt').value) || 0, left = Math.round((amt - tot) * 100) / 100;
     $('alSum').textContent = 'Assigned ' + money.format(tot) + ' of ' + money.format(amt) + (left < 0 ? ' · over by ' + money.format(-left) : ' · ' + money.format(left) + ' left');
@@ -6158,7 +6160,7 @@ body.lay-minimal .wkrow { display: none; }
     var f = e.target.closest('.xfedit'); if (!f) return; e.preventDefault();
     var x = state.transfers.filter(function (t) { return t.id === f.dataset.id; })[0]; if (!x) return;
     var fa = accById(f.querySelector('.xef').value), ta = accById(f.querySelector('.xet').value), amt = parseFloat(f.querySelector('.xea').value), date = f.querySelector('.xed').value, err = '';
-    if (!fa || !ta) err = 'Choose both accounts.'; else if (fa.id === ta.id) err = 'Choose two different accounts.'; else if (!(amt > 0)) err = 'Enter an amount greater than zero.'; else if (!date) err = 'Pick a date.';
+    if (!fa || !ta) err = 'Choose both accounts.'; else if (fa.id === ta.id) err = 'Choose two different accounts.'; else if (!(amt > 0 && amt <= 1e7)) err = amt > 1e7 ? 'That amount is too large. Check for an extra zero.' : 'Enter an amount greater than zero.'; else if (!date) err = 'Pick a date.';
     if (err) { f.querySelector('.xeerr').textContent = err; return; }
     var of = accById(x.from), ot = accById(x.to);
     if (of) { of.balance = Math.round((of.balance - x.fd) * 100) / 100; }
@@ -7298,7 +7300,7 @@ body.lay-minimal .wkrow { display: none; }
   $('quickForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var type = $('qType').value, amt = parseFloat($('qAmt').value), cat = $('qCat').value, err = '';
-    if (!(amt > 0)) err = 'Enter an amount greater than zero.'; else if (type === 'expense' && !cat) err = 'Add a category first.';
+    if (!(amt > 0 && amt <= 1e7)) err = amt > 1e7 ? 'That amount is too large. Check for an extra zero.' : 'Enter an amount greater than zero.'; else if (type === 'expense' && !cat) err = 'Add a category first.';
     $('qErr').textContent = err; if (err) return;
     var t = { id: uid(), date: todayStr, desc: $('qDesc').value.trim(), cat: type === 'expense' ? cat : '', amt: Math.round(amt * 100) / 100, type: type, acct: $('qAcct').value, ad: 0, status: 'approved', at: Date.now() };
     state.tx.push(t); applyTx(t); ledgerFilter = 'all'; view = todayStr.slice(0, 7);
