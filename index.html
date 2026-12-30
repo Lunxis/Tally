@@ -1778,7 +1778,6 @@ body.lay-minimal .wkrow { display: none; }
       <div class="evbtns"><button class="primary small" type="submit" id="evSave">Add to calendar</button><button class="linkbtn" type="button" id="evCancel" hidden>Cancel</button><button class="linkbtn" type="button" id="evClearBtn" hidden>Clear events</button><span class="error" id="evErr" role="alert"></span></div>
     </form>
     <div id="evClearRow" class="evclear" hidden></div>
-    <p class="note" id="payHidNote" hidden style="margin:8px 0 0">Paydays are hidden on the Calendar. <button type="button" class="linkbtn" id="payShow">Show paydays</button></p>
     <p class="note" style="margin:6px 0 0">Tap a day to fill in its date. Tap an event to edit it. Bills are edited in the list below or in Bills.</p>
     <div id="calAgenda"></div>
   </section>
@@ -2789,6 +2788,13 @@ body.lay-minimal .wkrow { display: none; }
     if (ed) { editingAcct = ed.dataset.id; renderAccounts(); var ei = $('ab-' + editingAcct); if (ei) { ei.focus(); ei.select(); } return; }
     if (e.target.closest('.cancelacct')) { editingAcct = null; renderAccounts(); return; }
     var b = e.target.closest('.delacc'); if (!b) return;
+    if (b.dataset.armed !== '1') {
+      var an = (accById(b.dataset.id) || {}).name || 'this account', old = b.textContent;
+      b.dataset.armed = '1'; b.textContent = 'Tap again to remove';
+      toast('Remove ' + an + '? Tap Remove again to confirm. Its entries will show no account.');
+      setTimeout(function () { b.dataset.armed = ''; b.textContent = old; }, 5000);
+      return;
+    }
     var gone = accById(b.dataset.id);
     state.debts = state.debts.filter(function (d) {
       if (d.acct === b.dataset.id) return false;
@@ -3302,7 +3308,6 @@ body.lay-minimal .wkrow { display: none; }
     });
     $('calAgenda').innerHTML = '<div style="margin-top:12px" class="label">' + monthName(key) + '</div>' + (rows || '<div class="empty">Nothing on the calendar for ' + monthName(key) + '.</div>');
     $('evClearBtn').hidden = !(state.events && state.events.length);
-    $('payHidNote').hidden = !(state.settings.off || {}).paydays;
     if (!state.events || !state.events.length) $('evClearRow').hidden = true;
     var tot = state.bills.reduce(function (s, b) { return s + b.amt; }, 0);
     $('billTotal').textContent = money.format(tot); $('billCount').textContent = String(state.bills.length);
@@ -3351,7 +3356,6 @@ body.lay-minimal .wkrow { display: none; }
     evReset(); save(); renderCalendar();
   });
   $('evCancel').addEventListener('click', evReset);
-  $('payShow').addEventListener('click', function () { if (state.settings.off) delete state.settings.off.paydays; save(); applyFeatures(); renderFeatures(); render(); });
   $('calGrid').addEventListener('click', function (e) {
     var ev = e.target.closest('.ev[data-evid]'); if (ev) { evStart(ev.dataset.evid); return; }
     var day = e.target.closest('.day[data-date]'); if (!day) return;
@@ -3600,15 +3604,21 @@ body.lay-minimal .wkrow { display: none; }
   }
   var alertsAll = false;
   document.addEventListener('click', function (e) { if (e.target && e.target.id === 'alMore') { alertsAll = !alertsAll; renderAlerts(); } });
+  document.addEventListener('click', function (e) {
+    var d = e.target.closest && e.target.closest('.aldis');
+    if (d) { state.settings.alertOff = (state.settings.alertOff || []).concat(d.dataset.k); save(); render(); return; }
+    if (e.target && e.target.id === 'alRestore') { state.settings.alertOff = []; save(); render(); }
+  });
   function renderAlerts() {
-    var list = alertsList(), tab = $('tabDashboard');
+    var mk = todayStr.slice(0, 7), offs = (state.settings.alertOff || []).filter(function (k) { return k.slice(-7) === mk; });
+    var all = alertsList(), list = all.filter(function (a) { return offs.indexOf(a.text + '|' + mk) < 0; }), nOff = all.length - list.length, tab = $('tabDashboard');
     tab.innerHTML = 'Dashboard' + (list.length ? '<span class="badge" aria-label="' + list.length + ' alerts">' + list.length + '</span>' : '');
     var pan = $('dbAlertsPanel'); pan.hidden = !list.length;
     $('dbAlertCount').textContent = list.length + (list.length === 1 ? ' item' : ' items');
     var capped = list.slice(0, 8), lim = capped.length;
     $('dbAlerts').innerHTML = capped.slice(0, lim).map(function (a) {
-      return '<div class="alrow ' + a.cls + '"><i class="dot"></i><span style="flex:1;min-width:0">' + esc(a.text) + '<small>' + esc(a.sub) + '</small></span>' + (a.btn || '') + '</div>';
-    }).join('') + '';
+      return '<div class="alrow ' + a.cls + '"><i class="dot"></i><span style="flex:1;min-width:0">' + esc(a.text) + '<small>' + esc(a.sub) + '</small></span>' + (a.btn || '') + '<button type="button" class="linkbtn aldis" data-k="' + esc(a.text + '|' + mk) + '" aria-label="Dismiss this alert">Dismiss</button></div>';
+    }).join('') + (nOff ? '<button type="button" class="linkbtn" id="alRestore" style="margin-top:6px">Show ' + nOff + ' dismissed</button>' : '');
   }
   // recap
   function streakDays() {
@@ -7474,7 +7484,7 @@ body.lay-minimal .wkrow { display: none; }
   // ---- sign-in for the installed app (only when window.TALLY_CLOUD is set) ----
   var CLOUD = (window.TALLY_CLOUD && window.TALLY_CLOUD.url && window.TALLY_CLOUD.key) ? window.TALLY_CLOUD : null;
   var cloud = { auth: null, status: 'out', timer: null, writing: false, dirty: false, ready: false, busy: false, hold: false, refreshing: null, started: false };
-  var AUTHK = 'tally-cloud-auth', LINKK = 'tally-cloud-linked', SIGK = 'tally-cloud-sig', BASEK = 'tally-cloud-base';
+  var AUTHK = 'tally-cloud-auth', LINKK = 'tally-cloud-linked', SIGK = 'tally-cloud-sig', BASEK = 'tally-cloud-base', BASED = 'tally-cloud-based';
   function cGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function cPut(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function cSig() { return histKey(JSON.stringify(state)); }
@@ -7521,16 +7531,81 @@ body.lay-minimal .wkrow { display: none; }
     cSetStatus('out'); cMsg(msg || '');
   }
   function cSchedule(d) { if (!cloud.auth || !cloud.ready || cloud.hold) return; clearTimeout(cloud.timer); cloud.timer = setTimeout(cPush, d === undefined ? 1500 : d); }
-  function cPush() {
+  // ---- three-way merge: base = last synced copy, loc = this device, rem = the account's copy
+  function m3(b, l, r, key, pref) {
+    var J = JSON.stringify;
+    if (J(l) === J(r)) return l;
+    if (J(b) === J(l)) return r;
+    if (J(b) === J(r)) return l;
+    var isO = function (x) { return x && typeof x === 'object' && !Array.isArray(x); };
+    if (key === 'updatedAt') return Math.max(+l || 0, +r || 0);
+    if (key === 'balance' && typeof l === 'number' && typeof r === 'number') return Math.round(((+b || 0) + (l - (+b || 0)) + (r - (+b || 0))) * 100) / 100;
+    if (Array.isArray(l) && Array.isArray(r)) {
+      var bb = Array.isArray(b) ? b : [], all = l.concat(r, bb);
+      if (all.length && all.every(function (x) { return isO(x) && x.id !== undefined; })) {
+        var by = function (a) { var o = {}; a.forEach(function (x) { o[x.id] = x; }); return o; }, B = by(bb), L = by(l), R = by(r), out = [], seen = {};
+        l.concat(r).forEach(function (x) {
+          var id = x.id; if (seen[id]) return; seen[id] = 1;
+          var bi = B[id], li = L[id], ri = R[id];
+          if (li && ri) out.push(m3(bi || {}, li, ri, '', pref));
+          else if (li) { if (!bi || J(li) !== J(bi)) out.push(li); }
+          else if (ri) { if (!bi || J(ri) !== J(bi)) out.push(ri); }
+        });
+        return out;
+      }
+      if (all.every(function (x) { return x === null || typeof x !== 'object'; })) {
+        var has = function (a, x) { return a.indexOf(x) > -1; };
+        return l.filter(function (x) { return has(r, x) || !has(bb, x); }).concat(r.filter(function (x) { return !has(l, x) && !has(bb, x); }));
+      }
+      return pref === 'r' ? r : l;
+    }
+    if (isO(l) && isO(r)) {
+      var bo = isO(b) ? b : {}, o2 = {}, ks = {};
+      Object.keys(l).concat(Object.keys(r), Object.keys(bo)).forEach(function (k) { ks[k] = 1; });
+      Object.keys(ks).forEach(function (k) {
+        var inL = k in l, inR = k in r;
+        if (!inL && !inR) return;
+        if (!inL) { if (!(k in bo) || J(r[k]) !== J(bo[k])) o2[k] = r[k]; return; }
+        if (!inR) { if (!(k in bo) || J(l[k]) !== J(bo[k])) o2[k] = l[k]; return; }
+        o2[k] = m3(bo[k], l[k], r[k], k, pref);
+      });
+      return o2;
+    }
+    return pref === 'r' ? r : l;
+  }
+  window.__m3 = m3;
+  function cMerge(r) {
+    var base = null; try { base = JSON.parse(cGet(BASED)); } catch (e) {}
+    var rs = +r.stamp || 0;
+    if (!base) return rs > (state.updatedAt || 0) ? cAdopt(r.data, rs) : cPush(true);
+    var merged = m3(base, JSON.parse(JSON.stringify(state)), r.data, '', rs > (state.updatedAt || 0) ? 'r' : 'l');
+    merged.updatedAt = Math.max(Date.now(), rs + 1);
+    state = normState(merged); editingId = null;
+    suppressStamp = true; save(); suppressStamp = false; render(); route(); syncSettingsUI();
+    toast('Combined your changes from another device.');
+    return cPush(true);
+  }
+  function cPush(force) {
     if (!cloud.auth) return Promise.resolve();
     if (cloud.writing) { cloud.dirty = true; return Promise.resolve(); }
     cloud.writing = true; cloud.dirty = false; cSetStatus('syncing');
     if (!state.updatedAt) state.updatedAt = Date.now();
     var stamp = state.updatedAt, sig = cSig(), id = cloud.auth.id;
+    var snapJson = JSON.stringify(state), tok;
     return cToken().then(function (t) {
-      return cReq('POST', '/rest/v1/budgets?on_conflict=user_id', { user_id: id, stamp: stamp, data: state, updated_at: new Date().toISOString() }, t, { Prefer: 'resolution=merge-duplicates,return=minimal' });
-    }).then(function () {
-      cloud.writing = false; cPut(LINKK, id); cPut(SIGK, sig); cPut(BASEK, String(stamp));
+      tok = t;
+      if (force === true || cGet(LINKK) !== id) return null;
+      // never overwrite a newer copy from another device: check first, and merge if it moved
+      return cReq('GET', '/rest/v1/budgets?select=stamp&user_id=eq.' + encodeURIComponent(id), null, t).then(function (rows) {
+        var r = rows && rows[0]; if (!r || (+r.stamp || 0) === (+cGet(BASEK) || 0)) return null;
+        return cReq('GET', '/rest/v1/budgets?select=stamp,data&user_id=eq.' + encodeURIComponent(id), null, t).then(function (rr) { return rr && rr[0] || null; });
+      });
+    }).then(function (remote) {
+      if (remote) { cloud.writing = false; return Promise.resolve(cMerge(remote)).then(function () { return 'merged'; }); }
+      return cReq('POST', '/rest/v1/budgets?on_conflict=user_id', { user_id: id, stamp: stamp, data: state, updated_at: new Date().toISOString() }, tok, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+    }).then(function (res) {
+      if (res === 'merged') return;
+      cloud.writing = false; cPut(LINKK, id); cPut(SIGK, sig); cPut(BASEK, String(stamp)); cPut(BASED, snapJson);
       if (cloud.share) shSchedule();
       if (cloud.dirty) cSchedule(300); else cSetStatus('synced');
     }, function (e) { cloud.writing = false; cSetStatus(e.status ? 'error' : 'offline'); if (e.status) cMsg(e.message); });
@@ -7540,11 +7615,15 @@ body.lay-minimal .wkrow { display: none; }
     st.updatedAt = stamp; state = normState(st); editingId = null;
     suppressStamp = true; save(); suppressStamp = false; hist.undo = []; hist.redo = []; histBtns();
     render(); route(); syncSettingsUI(); try { applyLayout(readLayout()); syncBars(); } catch (e) {}
-    cPut(LINKK, cloud.auth.id); cPut(SIGK, cSig()); cPut(BASEK, String(stamp)); cPut('tally-budget-fresh', null); cSetStatus('synced');
+    cPut(LINKK, cloud.auth.id); cPut(SIGK, cSig()); cPut(BASEK, String(stamp)); cPut(BASED, JSON.stringify(state)); cPut('tally-budget-fresh', null); cSetStatus('synced');
   }
   function cFetchAdopt() {
     var id = cloud.auth.id;
     return cToken().then(function (t) { return cReq('GET', '/rest/v1/budgets?select=stamp,data&user_id=eq.' + encodeURIComponent(id), null, t); }).then(function (rows) { var r = rows && rows[0]; if (r) cAdopt(r.data, +r.stamp || 0); });
+  }
+  function cFetchMerge() {
+    var id = cloud.auth.id;
+    return cToken().then(function (t) { return cReq('GET', '/rest/v1/budgets?select=stamp,data&user_id=eq.' + encodeURIComponent(id), null, t); }).then(function (rows) { var r = rows && rows[0]; return r ? cMerge(r) : cPush(true); });
   }
   function cAskWhich(r, rs) {
     cloud.hold = true;
@@ -7561,14 +7640,14 @@ body.lay-minimal .wkrow { display: none; }
     var rs = +r.stamp || 0;
     if (first) {
       if (cGet('tally-budget-fresh') === '1') return cAdopt(r.data, rs);
-      if (rs === ls) { cPut(LINKK, id); cPut(SIGK, cSig()); cPut(BASEK, String(rs)); cSetStatus('synced'); return; }
+      if (rs === ls) { cPut(LINKK, id); cPut(SIGK, cSig()); cPut(BASEK, String(rs)); cPut(BASED, JSON.stringify(state)); cSetStatus('synced'); return; }
       return cAskWhich(r, rs);
     }
     var localChanged = cSig() !== cGet(SIGK), remoteChanged = rs !== (+cGet(BASEK) || 0);
     if (!localChanged && !remoteChanged) { cSetStatus('synced'); return; }
     if (remoteChanged && !localChanged) return cFetchAdopt();
     if (!remoteChanged && localChanged) return cPush();
-    return rs > ls ? cFetchAdopt() : cPush();
+    return cFetchMerge();
   }
   function cSync() {
     if (!cloud.auth || cloud.busy || cloud.writing || cloud.hold) return;
@@ -7664,7 +7743,7 @@ body.lay-minimal .wkrow { display: none; }
     function cDoSignOut() {
       var t = cloud.auth && cloud.auth.at; if (t) cReq('POST', '/auth/v1/logout', null, t).catch(function () {});
       clearTimeout(cloud.timer); cStoreAuth(null); onSaved = null; cloud.ready = false;
-      [LINKK, SIGK, BASEK, KEY].forEach(function (k) { cPut(k, null); });
+      [LINKK, SIGK, BASEK, BASED, KEY].forEach(function (k) { cPut(k, null); });
       try { sessionStorage.setItem('tally-cloud-msg', 'Signed out. This device is back to the example budget. Sign in to bring your entries back.'); } catch (e) {}
       location.reload();
     }
