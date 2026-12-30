@@ -1778,6 +1778,7 @@ body.lay-minimal .wkrow { display: none; }
       <div class="evbtns"><button class="primary small" type="submit" id="evSave">Add to calendar</button><button class="linkbtn" type="button" id="evCancel" hidden>Cancel</button><button class="linkbtn" type="button" id="evClearBtn" hidden>Clear events</button><span class="error" id="evErr" role="alert"></span></div>
     </form>
     <div id="evClearRow" class="evclear" hidden></div>
+    <p class="note" id="payHidNote" hidden style="margin:8px 0 0">Paydays are hidden on the Calendar. <button type="button" class="linkbtn" id="payShow">Show paydays</button></p>
     <p class="note" style="margin:6px 0 0">Tap a day to fill in its date. Tap an event to edit it. Bills are edited in the list below or in Bills.</p>
     <div id="calAgenda"></div>
   </section>
@@ -3249,13 +3250,14 @@ body.lay-minimal .wkrow { display: none; }
     var pn = state.settings.payNext; if (!pn) return []; var d = new Date(pn + 'T12:00:00'); if (isNaN(d)) return [];
     var first = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1, 12), last = new Date(+key.slice(0, 4), +key.slice(5, 7), 0, 12), g = 0, out = [];
     while (d > last && g++ < 400) d = payStepBack(d);
-    g = 0; while (d >= first && g++ < 400) { out.unshift(d.getDate()); d = payStepBack(d); }
+    var skip = state.settings.paySkip || [];
+    g = 0; while (d >= first && g++ < 400) { if (skip.indexOf(ymd(d)) < 0) out.unshift(d.getDate()); d = payStepBack(d); }
     return out;
   }
   function calItems(key) {
     var n = daysIn(key), out = {};
     function add(d, it) { (out[d] = out[d] || []).push(it); }
-    var pa = payAmtGuess(); paydaysIn(key).forEach(function (d) { add(d, { kind: 'pay', title: 'Payday' + (pa > 0 ? ' ' + money0.format(pa) : ''), amt: pa }); });
+    var pa = payAmtGuess(); ((state.settings.off || {}).paydays ? [] : paydaysIn(key)).forEach(function (d) { add(d, { kind: 'pay', date: key + '-' + (d < 10 ? '0' : '') + d, title: 'Payday' + (pa > 0 ? ' ' + money0.format(pa) : ''), amt: pa }); });
     (state.events || []).forEach(function (ev) { if (ev.date && ev.date.slice(0, 7) === key) add(+ev.date.slice(8, 10), { kind: 'event', title: ev.title, amt: ev.amt, id: ev.id, date: ev.date }); });
     state.bills.forEach(function (b) { add(Math.min(b.day, n), { kind: 'bill', title: b.name, amt: b.amt, id: b.id, month: key, paid: isPaid(b, key) }); });
     return out;
@@ -3295,11 +3297,12 @@ body.lay-minimal .wkrow { display: none; }
     Object.keys(items).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
       items[d].forEach(function (it) {
         var dl = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, d).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
-        rows += '<div class="agrow"><span class="d">' + dl + '</span><span>' + esc(it.title) + '<small>' + (it.kind === 'bill' ? (it.paid ? 'Bill paid' : 'Bill due') : it.kind === 'pay' ? 'Expected paycheck' : 'Event') + '</small></span><span class="num agact">' + (it.kind === 'bill' ? money.format(it.amt) + ' ' + billBtn(it.id, it.month, it.paid) + ' <button class="linkbtn editbill agedit" data-id="' + it.id + '" type="button">Edit</button>' : it.kind === 'event' ? (it.amt > 0 ? money.format(it.amt) + ' ' : '') + '<button class="linkbtn evedit" data-id="' + it.id + '" type="button">Edit</button><button class="linkbtn evdel" data-id="' + it.id + '" type="button">Remove</button>' : '') + '</span></div>';
+        rows += '<div class="agrow"><span class="d">' + dl + '</span><span>' + esc(it.title) + '<small>' + (it.kind === 'bill' ? (it.paid ? 'Bill paid' : 'Bill due') : it.kind === 'pay' ? 'Expected paycheck' : 'Event') + '</small></span><span class="num agact">' + (it.kind === 'bill' ? money.format(it.amt) + ' ' + billBtn(it.id, it.month, it.paid) + ' <button class="linkbtn editbill agedit" data-id="' + it.id + '" type="button">Edit</button>' : it.kind === 'event' ? (it.amt > 0 ? money.format(it.amt) + ' ' : '') + '<button class="linkbtn evedit" data-id="' + it.id + '" type="button">Edit</button><button class="linkbtn evdel" data-id="' + it.id + '" type="button">Remove</button>' : it.kind === 'pay' ? '<button class="linkbtn paydel" data-date="' + it.date + '" type="button">Remove</button><button class="linkbtn payall" type="button">Remove all</button>' : '') + '</span></div>';
       });
     });
     $('calAgenda').innerHTML = '<div style="margin-top:12px" class="label">' + monthName(key) + '</div>' + (rows || '<div class="empty">Nothing on the calendar for ' + monthName(key) + '.</div>');
     $('evClearBtn').hidden = !(state.events && state.events.length);
+    $('payHidNote').hidden = !(state.settings.off || {}).paydays;
     if (!state.events || !state.events.length) $('evClearRow').hidden = true;
     var tot = state.bills.reduce(function (s, b) { return s + b.amt; }, 0);
     $('billTotal').textContent = money.format(tot); $('billCount').textContent = String(state.bills.length);
@@ -3348,6 +3351,7 @@ body.lay-minimal .wkrow { display: none; }
     evReset(); save(); renderCalendar();
   });
   $('evCancel').addEventListener('click', evReset);
+  $('payShow').addEventListener('click', function () { if (state.settings.off) delete state.settings.off.paydays; save(); applyFeatures(); renderFeatures(); render(); });
   $('calGrid').addEventListener('click', function (e) {
     var ev = e.target.closest('.ev[data-evid]'); if (ev) { evStart(ev.dataset.evid); return; }
     var day = e.target.closest('.day[data-date]'); if (!day) return;
@@ -3356,6 +3360,8 @@ body.lay-minimal .wkrow { display: none; }
   $('calAgenda').addEventListener('click', function (e) {
     var ed = e.target.closest('.evedit'); if (ed) { evStart(ed.dataset.id); return; }
     var dl = e.target.closest('.evdel'); if (dl) { state.events = state.events.filter(function (x) { return x.id !== dl.dataset.id; }); if (editingEv === dl.dataset.id) evReset(); save(); renderCalendar(); toast('Event removed'); return; }
+    var pd = e.target.closest('.paydel'); if (pd) { state.settings.paySkip = (state.settings.paySkip || []).concat(pd.dataset.date); save(); render(); toast('Payday removed. Undo brings it back.'); return; }
+    if (e.target.closest('.payall')) { delete state.settings.payNext; state.settings.paySkip = []; save(); render(); toast('All paydays removed. Set a next payday in the Paycheck planner to bring them back. Undo works too.'); return; }
     var be = e.target.closest('.agedit'); if (be) { editingBill = be.dataset.id; renderCalendar(); var i = $('be-n'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); } }
   });
   $('evClearBtn').addEventListener('click', function () {
