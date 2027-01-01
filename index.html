@@ -1812,6 +1812,7 @@ h2 { font-size: 0.95rem; }
         <div class="field"><label class="label" for="sCur">Currency</label><select id="sCur"></select></div>
         <div class="field"><label class="label" for="sAccent">Accent colour</label><select id="sAccent"><option value="indigo">Coral (default)</option><option value="blue">Blue</option><option value="teal">Teal</option><option value="green">Green</option><option value="orange">Orange</option><option value="pink">Pink</option><option value="violet">Violet</option><option value="cyan">Cyan</option><option value="red">Red</option><option value="gold">Gold</option><option value="slate">Slate</option><option value="season">Seasonal (changes through the year)</option></select></div>
         <div class="field"><span class="label">Rearrange panels</span><button type="button" class="small" id="setArrange">Start rearranging</button></div>
+        <div class="field full"><span class="label">Order of the page tabs</span><div id="tabOrderList" role="list"></div><div class="smallnote">On a computer you can also tap Rearrange and drag the tabs in the sidebar.</div></div>
         <div class="field"><label class="label" for="sPack">Theme pack</label><select id="sPack"><option value="default">Default</option><option value="paper">Paper</option><option value="midnight">Midnight</option><option value="mint">Mint</option><option value="mono">Mono</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="grape">Grape</option><option value="rose">Rose</option><option value="slate">Slate</option><option value="sand">Sand</option></select></div>
         <div class="field"><label class="label" for="sFont">Font</label><select id="sFont"><option value="clean">Clean</option><option value="rounded">Rounded</option><option value="serif">Serif</option></select></div>
         <div class="field"><label class="label" for="sLayout">Layout style</label><select id="sLayout"><option value="classic">Classic</option><option value="minimal">Minimal</option><option value="dense">Dense</option></select></div>
@@ -7049,6 +7050,7 @@ h2 { font-size: 0.95rem; }
   var arranging = false;
   function setArranging(on) {
     arranging = on; document.body.classList.toggle('arranging', on); try { syncRows(); } catch (e) {}
+    document.querySelectorAll('nav.tabs > a').forEach(function (a) { a.draggable = on; });
     var b = $('arrangeBtn'); b.textContent = on ? 'Done' : 'Rearrange'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (on) addBars();
     $('arrangeBar').hidden = !on;
@@ -8071,6 +8073,7 @@ h2 { font-size: 0.95rem; }
 
   // ---- settings ----
   function syncSettingsUI() {
+    renderTabList();
     $('sStart').value = state.settings.start; $('sWeek').value = String(state.settings.weekStart); $('sStatus').value = state.settings.defStatus;
     $('tStatus').value = state.settings.defStatus;
     $('sCur').value = state.settings.currency; $('sRoll').value = state.settings.rollover ? 'on' : 'off';
@@ -8120,6 +8123,36 @@ h2 { font-size: 0.95rem; }
   var lastPage = null;
   // The Budget page holds three tabs: each panel belongs to one group, the others are hidden.
   var BGRP = { 'b-cats': 'budget', 'b-targets': 'budget', 'b-hours': 'budget', 'b-acct': 'accounts', 'b-inv': 'accounts', 'b-util': 'accounts', 'b-proj': 'accounts', 'b-goals': 'goals', 'b-chal': 'goals', 'b-watch': 'goals' };
+  var TABS = [['tabDashboard', 'Home'], ['tabBudget', 'Budget'], ['tabAccounts', 'Accounts'], ['tabGoals', 'Goals'], ['tabLedger', 'Ledger'], ['tabReports', 'Spending'], ['tabCalendar', 'Calendar']];
+  function tabOrder() {
+    var ids = TABS.map(function (t) { return t[0]; }), o = (state.settings.tabOrder || []).filter(function (id, i, a) { return ids.indexOf(id) > -1 && a.indexOf(id) === i; });
+    ids.forEach(function (id) { if (o.indexOf(id) < 0) o.push(id); });
+    return o;
+  }
+  function applyTabOrder() {
+    var nav = document.querySelector('nav.tabs'), o = tabOrder(), after = $('arrangeBtn');
+    if (!nav || [].slice.call(nav.querySelectorAll(':scope > a')).map(function (a) { return a.id; }).join() === o.join()) return;
+    o.forEach(function (id) { nav.insertBefore($(id), after); });
+  }
+  function renderTabList() {
+    var el = $('tabOrderList'); if (!el) return; var o = tabOrder();
+    el.innerHTML = o.map(function (id, i) {
+      var name = TABS.filter(function (t) { return t[0] === id; })[0][1];
+      return '<div role="listitem" style="display:flex;align-items:center;gap:6px;padding:3px 0"><span style="flex:1">' + name + '</span><button type="button" class="iconbtn tabmv" data-id="' + id + '" data-d="-1" aria-label="Move ' + name + ' up"' + (i === 0 ? ' disabled' : '') + '>\u25B2</button><button type="button" class="iconbtn tabmv" data-id="' + id + '" data-d="1" aria-label="Move ' + name + ' down"' + (i === o.length - 1 ? ' disabled' : '') + '>\u25BC</button></div>';
+    }).join('');
+  }
+  function moveTab(id, to) {
+    var o = tabOrder(), i = o.indexOf(id); if (i < 0 || to < 0 || to >= o.length || to === i) return;
+    o.splice(i, 1); o.splice(to, 0, id); state.settings.tabOrder = o; save(); applyTabOrder(); renderTabList();
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('.tabmv'); if (b && !b.disabled) moveTab(b.dataset.id, tabOrder().indexOf(b.dataset.id) + (+b.dataset.d)); });
+  (function () {
+    var nav = document.querySelector('nav.tabs'), drag = null;
+    nav.addEventListener('dragstart', function (e) { var a = e.target.closest('a'); if (!a) return; drag = a.id; try { e.dataTransfer.setData('text/plain', a.id); e.dataTransfer.effectAllowed = 'move'; } catch (x) { } });
+    nav.addEventListener('dragover', function (e) { if (drag && e.target.closest('a')) e.preventDefault(); });
+    nav.addEventListener('drop', function (e) { var a = e.target.closest('a'); if (!drag || !a || a.id === drag) return; e.preventDefault(); moveTab(drag, tabOrder().indexOf(a.id)); drag = null; });
+    nav.addEventListener('dragend', function () { drag = null; });
+  })();
   function applyGrp(g) {
     var pg = $('pageBudget');
     pg.querySelectorAll('section.panel').forEach(function (p) { var id = p.getAttribute('data-pid'); p.classList.toggle('grpoff', (id ? (BGRP[id] || 'budget') : 'budget') !== g); });
@@ -8133,6 +8166,7 @@ h2 { font-size: 0.95rem; }
   // Bills are back on the Calendar page; kept as a hook so callers need no change.
   function onRecurring(fn) { fn(); }
   function route() {
+    applyTabOrder();
     var h = location.hash, saved = ''; try { saved = localStorage.getItem('tally-budget-page') || ''; } catch (e) {}
     var pref = state.settings.start !== 'last' ? state.settings.start : saved;
     var grp = h === '#accounts' ? 'accounts' : h === '#goals' ? 'goals' : 'budget', cgrp = h === '#recurring' ? 'recurring' : 'calendar';
