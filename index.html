@@ -1235,6 +1235,17 @@ h2 { font-size: 0.95rem; }
 :root[data-accent="slate"] { --accent: #475569; --accent-ink: #fff; }
 @media (prefers-color-scheme: dark) { :root[data-accent="slate"]:not([data-theme="light"]) { --accent: #94a3b8; --accent-ink: #0b1220; } }
 :root[data-accent="slate"][data-theme="dark"] { --accent: #94a3b8; --accent-ink: #0b1220; }
+/* categories: group headers as soft cards with a progress bar; group edit links only in Edit mode */
+.cgrp { background: var(--bg); border: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; margin: 14px 0 8px; row-gap: 6px; }
+.cgrp .cgtog { padding: 0; }
+.cgrp .cgtog b { font-size: 0.8rem; }
+.cgrp .cgsum { font-size: 0.82rem; }
+.cgrp .cgsum b { color: var(--fg, inherit); font-weight: 650; }
+.cgrp .cgbar { flex-basis: 100%; height: 6px; margin: 0; }
+#cats:not(.cedit) .cgren, #cats:not(.cedit) .cgdel { display: none; }
+.cgrp + .cat { border-top: 0; padding-top: 4px; }
+/* row details (budgeted, available, goal, weekly spark, group picker) show in Edit mode */
+#cats:not(.cedit) .allocrow, #cats:not(.cedit) .wkrow, #cats:not(.cedit) .cgsel { display: none; }
 .pendtag{color:var(--warn,#b45309);font-weight:600}
 </style>
 
@@ -1649,11 +1660,6 @@ h2 { font-size: 0.95rem; }
     <div class="chartwrap"><svg id="nwChart" role="img" aria-label="Net worth by month"></svg><div class="tip" id="nwTip" hidden></div></div>
     <div class="nwgoal"><label class="label" for="nwGoal">Net worth goal (<span class="cursym">$</span>)</label><input id="nwGoal" type="number" step="1000" inputmode="decimal" placeholder="Optional"></div>
     <div id="nwNote" style="margin-top:10px;font-size:0.85rem;color:var(--muted)"></div>
-  </section>
-  <section class="panel" data-pid="r-env" aria-label="Envelopes">
-    <header><h2>Envelopes</h2><span class="label">Tap one for the details</span></header>
-    <div class="envgrid" id="envGrid"></div>
-    <div id="envMove"></div>
   </section>
   <section class="panel" data-pid="r-flow" aria-label="Where your income went">
     <header><h2>Where your income went</h2><span class="label" id="cfSub"></span></header>
@@ -3888,58 +3894,6 @@ h2 { font-size: 0.95rem; }
     else if (b.classList.contains('wbuy')) toast('Removed. Log it in Transactions when you buy it.');
     save(); renderWait();
   });
-  var envOpen = {};
-  function renderEnvelopes() {
-    var el = $('envGrid'); if (!el) return;
-    var cm = todayStr.slice(0, 7), dim = daysIn(view), dl = view === cm ? dim - now.getDate() + 1 : view < cm ? 0 : dim;
-    var h = state.cats.map(function (c, i) {
-      var lim = effLim[c.id] != null ? effLim[c.id] : c.limit; if (!(lim > 0)) return '';
-      var sp = lastByCat[c.id] || 0, left = Math.round((lim - sp) * 100) / 100, frac = Math.max(0, Math.min(1, left / lim));
-      var cls = left < 0 ? 'neg' : left === 0 ? 'zero' : frac < 0.2 ? 'low' : 'pos';
-      return '<button type="button" class="env ' + cls + (envOpen[c.id] ? ' open' : '') + '" data-id="' + c.id + '" style="--cc:' + COLORS[i % COLORS.length] + ';--fill:' + (frac * 100).toFixed(1) + '%" aria-expanded="' + (envOpen[c.id] ? 'true' : 'false') + '">' +
-        '<span class="envtop"><span class="envname">' + catIcon(c.name) + esc(c.name) + '</span></span><span class="envfill" aria-hidden="true"></span>' +
-        '<span class="envamt num ' + cls + '">' + (left < 0 ? '&minus;' : '') + money0.format(Math.abs(left)) + '</span><span class="envsub">' + (left < 0 ? 'over' : 'left') + ' of ' + money0.format(lim) + '</span>' +
-        '<span class="envmore">Spent ' + money.format(sp) + (left > 0 && dl > 0 ? '<br>' + money.format(left / dl) + ' a day for ' + dl + (dl === 1 ? ' day' : ' days') : '') + '</span></button>';
-    }).join('');
-    el.innerHTML = h || '<div class="empty">Set limits on your categories to see envelopes.</div>';
-    var prevF = $('mvFrom') ? $('mvFrom').value : '', prevT = $('mvTo') ? $('mvTo').value : '', prevA = $('mvAmt') ? $('mvAmt').value : '';
-    var info = [], withLim = [];
-    state.cats.forEach(function (c) {
-      var lim = effLim[c.id]; if (!(lim > 0)) return; var left = Math.round((lim - (lastByCat[c.id] || 0)) * 100) / 100;
-      info.push({ c: c, left: left, over: left < 0 ? -left : 0 });
-    });
-    var overs = info.filter(function (x) { return x.over > 0.004; }), srcs = info.filter(function (x) { return x.left > 0.004; }).sort(function (a, b) { return b.left - a.left; });
-    var rows = [];
-    if (info.length >= 2) {
-      var fOpts = srcs.map(function (x) { return '<option value="' + x.c.id + '" data-left="' + x.left + '">' + esc(x.c.name) + ' (' + money0.format(x.left) + ' left)</option>'; }).join('');
-      var tOpts = info.map(function (x) { return '<option value="' + x.c.id + '" data-over="' + x.over + '">' + esc(x.c.name) + (x.over > 0.004 ? ' (over by ' + money0.format(x.over) + ')' : ' (' + money0.format(x.left) + ' left)') + '</option>'; }).join('');
-      rows.push(srcs.length ? '<div class="mvform"><label class="field"><span class="label">Move from</span><select id="mvFrom">' + fOpts + '</select></label><label class="field"><span class="label">Move to</span><select id="mvTo">' + tOpts + '</select></label><label class="field"><span class="label">Amount (<span class="cursym">$</span>)</span><input id="mvAmt" class="num" type="number" min="0.01" step="0.01" inputmode="decimal"></label><button type="button" class="primary" id="mvGo">Move money</button></div>' : '<div class="label">No category has money left to move.</div>');
-    }
-    overs.forEach(function (x) { rows.push('<div class="mvrow"><span><strong>' + esc(x.c.name) + '</strong> is over by ' + money.format(x.over) + '</span><button type="button" class="linkbtn mvfill" data-to="' + x.c.id + '">Move money into it</button></div>'); });
-    var mv = state.moves.filter(function (m) { return m.mk === view; }).map(function (m) {
-      var f = state.cats.filter(function (c) { return c.id === m.from; })[0], t = state.cats.filter(function (c) { return c.id === m.to; })[0];
-      return '<div class="mvrow done"><span>' + money.format(m.amt) + ' moved from ' + esc(f ? f.name : 'a deleted category') + ' to ' + esc(t ? t.name : 'a deleted category') + '</span><button type="button" class="linkbtn mvundo" data-id="' + m.id + '">Undo</button></div>';
-    }).join('');
-    $('envMove').innerHTML = (rows.length ? '<div class="label" style="margin-top:14px">Move money between categories</div>' + rows.join('') : '') + (mv ? '<div class="label" style="margin-top:14px">Moves in ' + monthName(view) + '</div>' + mv : '');
-    if ($('mvFrom')) { if (prevF && $('mvFrom').querySelector('option[value="' + prevF + '"]')) $('mvFrom').value = prevF; var firstOver = overs[0]; if (prevT && $('mvTo').querySelector('option[value="' + prevT + '"]')) $('mvTo').value = prevT; else if (firstOver) $('mvTo').value = firstOver.c.id; if ($('mvFrom').value === $('mvTo').value && $('mvFrom').options.length > 1) $('mvFrom').selectedIndex = $('mvFrom').selectedIndex === 0 ? 1 : 0; mvDefault(); if (prevA && prevF === $('mvFrom').value && prevT === $('mvTo').value) $('mvAmt').value = prevA; }
-  }
-  $('envGrid').addEventListener('click', function (e) { var b = e.target.closest('.env'); if (!b) return; envOpen[b.dataset.id] = !envOpen[b.dataset.id]; b.classList.toggle('open', !!envOpen[b.dataset.id]); b.setAttribute('aria-expanded', envOpen[b.dataset.id] ? 'true' : 'false'); });
-  function mvDefault() {
-    var f = $('mvFrom'), t = $('mvTo'), a = $('mvAmt'); if (!f || !t || !a) return;
-    var left = parseFloat(f.options[f.selectedIndex].dataset.left) || 0, over = parseFloat(t.options[t.selectedIndex].dataset.over) || 0;
-    var v = over > 0 ? Math.min(over, left) : left; a.value = v > 0 ? Math.round(v * 100) / 100 : '';
-  }
-  $('envMove').addEventListener('change', function (e) { if (e.target.id === 'mvFrom' || e.target.id === 'mvTo') mvDefault(); });
-  $('envMove').addEventListener('click', function (e) {
-    var u = e.target.closest('.mvundo'); if (u) { state.moves = state.moves.filter(function (m) { return m.id !== u.dataset.id; }); save(); render(); toast('Move undone'); return; }
-    var fl = e.target.closest('.mvfill'); if (fl) { $('mvTo').value = fl.dataset.to; if ($('mvFrom').value === fl.dataset.to && $('mvFrom').options.length > 1) $('mvFrom').selectedIndex = $('mvFrom').selectedIndex === 0 ? 1 : 0; mvDefault(); $('mvGo').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    if (!e.target.closest('#mvGo')) return;
-    var from = $('mvFrom'), to = $('mvTo'), v = Math.round(parseFloat($('mvAmt').value) * 100) / 100, left = parseFloat(from.options[from.selectedIndex].dataset.left);
-    if (from.value === to.value) { toast('Pick two different categories'); return; }
-    if (!(v > 0)) { toast('Enter an amount to move'); return; }
-    if (v > left + 0.004) { toast('Only ' + money.format(left) + ' is left in that category'); return; }
-    state.moves.push({ id: uid(), mk: view, from: from.value, to: to.value, amt: v, at: Date.now() }); save(); render(); toast(money.format(v) + ' moved');
-  });
 
   // ---- v145: who spent it, investments, reports, money left to assign ----
   function renderPeople() {
@@ -5242,7 +5196,6 @@ h2 { font-size: 0.95rem; }
       ['streakpill', 'Under-budget streak badge', 'The "N-day streak" pill.', ['#streakPill']]
     ]],
     ['Spending page', [
-      ['env', 'Envelopes and move money', 'Category envelopes you tap for details.', ['.panel[data-pid="r-env"]']],
       ['places', 'Top places', 'Your most visited and biggest places to spend.', ['.panel[data-pid="r-places"]']],
       ['suggest', 'Suggested limits', 'A button on Categories that fills limits from your recent spending.', ['#catSuggest', '#sgBox']],
       ['flowpic', 'Where your income went', 'A flow picture from income to fixed, flexible and saved.', ['.panel[data-pid="r-flow"]']],
@@ -5449,7 +5402,7 @@ h2 { font-size: 0.95rem; }
       state.bills.forEach(function (b) { if (Math.min(b.day, daysIn(mk)) === d.getDate() && !isPaid(b, mk)) { due.push(b.name); dueTot += b.amt; } });
     }
     var worst = null; state.cats.forEach(function (k) { var l = effLim[k.id]; if (!(l > 0) || view !== todayStr.slice(0, 7)) return; var r = (lastByCat[k.id] || 0) / l; if (!worst || r > worst.r) worst = { n: k.name, r: r }; });
-    var tip = !worst ? 'Set category limits to get a suggestion here.' : worst.r > 1 ? worst.n + ' is over its limit this month. Open Spending > Envelopes to move money into it.' : worst.r >= 0.85 ? worst.n + ' is at ' + Math.round(worst.r * 100) + '% of its limit. Keep an eye on it this week.' : 'Every category is under 85% of its limit. You are on track.';
+    var tip = !worst ? 'Set category limits to get a suggestion here.' : worst.r > 1 ? worst.n + ' is over its limit this month. Use Move money under Categories to cover it.' : worst.r >= 0.85 ? worst.n + ' is at ' + Math.round(worst.r * 100) + '% of its limit. Keep an eye on it this week.' : 'Every category is under 85% of its limit. You are on track.';
     var diff = last - prev, line = function (a, b) { return '<div class="dbrow"><span>' + a + '</span><span class="num">' + b + '</span></div>'; };
     c.innerHTML = '<header><h2>Weekly check-in</h2><button type="button" class="linkbtn" id="weekDone">Dismiss</button></header>' +
       line('Spent last week<small>' + (prev ? (diff > 0 ? money0.format(diff) + ' more' : diff < 0 ? money0.format(-diff) + ' less' : 'the same') + ' than the week before' : 'No week before to compare') + '</small>', money.format(last)) +
@@ -6203,8 +6156,10 @@ h2 { font-size: 0.95rem; }
       if (!mine.length && g === '') return;
       var sp = mine.reduce(function (a, r) { return a + r.v; }, 0), lm = mine.reduce(function (a, r) { return a + r.lim; }, 0);
       var shut = !!state.catShut[g], ttl = g === '' ? 'No group' : esc(g);
-      var head = '<div class="cgrp"><button type="button" class="cgtog" data-g="' + esc(g) + '" aria-expanded="' + (!shut) + '">' + (shut ? '\u25B8 ' : '\u25BE ') + '<b>' + (editingGrp === g && g !== '' ? '</b><input class="cgname" maxlength="20" value="' + esc(g) + '" aria-label="Group name"><b>' : ttl) + '</b></button><span class="cgsum num">' + money0.format(sp) + ' of ' + money0.format(lm) + '</span>';
+      var head = '<div class="cgrp"><button type="button" class="cgtog" data-g="' + esc(g) + '" aria-expanded="' + (!shut) + '">' + (shut ? '\u25B8 ' : '\u25BE ') + '<b>' + (editingGrp === g && g !== '' ? '</b><input class="cgname" maxlength="20" value="' + esc(g) + '" aria-label="Group name"><b>' : ttl) + '</b></button><span class="cgsum num"><b>' + money0.format(sp) + '</b> of ' + money0.format(lm) + '</span>';
       if (g !== '') head += editingGrp === g ? '<button type="button" class="linkbtn cgsave" data-g="' + esc(g) + '">Save</button><button type="button" class="linkbtn cgcancel">Cancel</button>' : '<button type="button" class="linkbtn cgren" data-g="' + esc(g) + '">Rename</button><button type="button" class="linkbtn cgdel" data-g="' + esc(g) + '">Remove group</button>';
+      var gp = lm > 0 ? sp / lm : (sp > 0 ? 2 : 0);
+      head += '<span class="bar cgbar ' + (gp > 1 ? 'bad' : gp >= 0.8 ? 'warn' : '') + '" aria-hidden="true"><b style="width:' + Math.min(100, gp * 100).toFixed(1) + '%"></b></span>';
       out += head + '</div>' + (shut ? '' : mine.map(function (r) { return r.html; }).join('')) + (!mine.length && g !== '' && !shut ? '<div class="empty" style="padding:6px 0">Empty. Use a category\'s group menu to put it here.</div>' : '');
     });
     return out;
@@ -6879,7 +6834,7 @@ h2 { font-size: 0.95rem; }
   });
 
   function extraRender() {
-    try { renderAlerts(); renderRecap(); renderNW(); renderTags(); updateBulkBar(); updateEditBar(); renderBillSuggest(); renderTemplates(); renderYearSummary(); renderIous(); renderWait(); renderExpected(); renderPeople(); render146(); renderWho(); renderInv(); renderAssign(); renderTax(); renderSettingsExtras(); renderEnvelopes(); renderStreakCal(); renderDebtFree(); renderWeeks(); renderSubs(); renderPay(); renderPayHist(); renderWhatIf(); renderCompare(); renderTrends(); renderPlanner(); renderNotes(); renderAutoX(); render1218(); } catch (e) { if (window.console) console.error(e); }
+    try { renderAlerts(); renderRecap(); renderNW(); renderTags(); updateBulkBar(); updateEditBar(); renderBillSuggest(); renderTemplates(); renderYearSummary(); renderIous(); renderWait(); renderExpected(); renderPeople(); render146(); renderWho(); renderInv(); renderAssign(); renderTax(); renderSettingsExtras();  renderStreakCal(); renderDebtFree(); renderWeeks(); renderSubs(); renderPay(); renderPayHist(); renderWhatIf(); renderCompare(); renderTrends(); renderPlanner(); renderNotes(); renderAutoX(); render1218(); } catch (e) { if (window.console) console.error(e); }
     [].forEach.call(document.querySelectorAll('.cursym'), function (el) { el.textContent = curSym(); });
   }
 
