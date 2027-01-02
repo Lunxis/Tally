@@ -2362,7 +2362,7 @@ h2 { font-size: 0.95rem; }
     var end = view === todayStr.slice(0, 7) ? todayStr : view + '-' + pad(new Date(+view.slice(0, 4), +view.slice(5, 7), 0).getDate()), days = [], d = new Date(end + 'T12:00:00');
     for (var i = 0; i < 7; i++) { days.unshift(d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())); d.setDate(d.getDate() - 1); }
     var sums = {}; days.forEach(function (x) { sums[x] = 0; });
-    state.tx.forEach(function (t) { if (t.type === 'expense' && t.cat === cid && sums[t.date] !== undefined) sums[t.date] += t.amt; });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type === 'expense' && t.cat === cid && sums[t.date] !== undefined) sums[t.date] += t.amt; });
     var mx = Math.max.apply(null, days.map(function (x) { return sums[x]; })), g = '';
     days.forEach(function (x, i) { var v = sums[x], h = v > 0 ? Math.max(3, v / mx * 16) : 1.5; g += '<rect x="' + (i * 10 + 1) + '" y="' + (18 - h).toFixed(1) + '" width="7" height="' + h.toFixed(1) + '" rx="1.5" fill="' + (v > 0 ? color : 'var(--track)') + '"><title>' + new Date(x + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ': ' + money.format(v) + '</title></rect>'; });
     return '<div class="wkrow"><span>Last 7 days</span><svg class="wk7" viewBox="0 0 70 20" role="img" aria-label="Spending in the last 7 days">' + g + '</svg></div>';
@@ -2427,7 +2427,7 @@ h2 { font-size: 0.95rem; }
     $('monthLabel').textContent = monthName(view); $('todayBtn').hidden = view === todayStr.slice(0, 7); var lkd = state.locked.indexOf(view) > -1; $('lockBtn').textContent = lkd ? 'Locked' : 'Lock'; $('lockBtn').setAttribute('aria-pressed', lkd ? 'true' : 'false'); $('lockBtn').classList.toggle('on', lkd);
     $('banner').hidden = !state.example;
 
-    var txs = state.tx.filter(function (t) { return t.date.slice(0, 7) === view; });
+    var allTxs = state.tx.filter(function (t) { return t.date.slice(0, 7) === view; }), txs = allTxs.filter(function (t) { return !isIou(t); });
     var income = 0, spent = 0, cardSpent = 0, byCat = {};
     txs.forEach(function (t) {
       if (t.type === 'income') income += t.amt;
@@ -2464,7 +2464,7 @@ h2 { font-size: 0.95rem; }
     function allocOf(c) { return state.allocs.reduce(function (s, a) { return a.cat === c.id && a.date.slice(0, 7) === view ? s + a.amt : s; }, 0); }
     var allocated = state.cats.reduce(function (s, c) { return s + allocOf(c); }, 0), left2 = income - allocated;
     var EV = envState(view), atb = EV.atb, al = $('allocLeft'); al.textContent = money.format(atb); al.className = 'v num ' + (Math.abs(atb) < 0.005 ? 'zero' : (atb < 0 ? 'neg' : 'pos'));
-    $('allocSub').textContent = money0.format(EV.money) + ' in cash and savings, ' + money0.format(EV.held) + ' already in categories' + (EV.over > 0.004 ? ' (over by ' + money0.format(EV.over) + ')' : '') + '.';
+    $('allocSub').textContent = money0.format(EV.money) + ' in checking, ' + money0.format(EV.held) + ' already in categories' + (EV.over > 0.004 ? ' (over by ' + money0.format(EV.over) + ')' : '') + '.';
 
     // categories
     var h = '', rowsH = [], carry = computeCarry(view), EN = envState(view); lastByCat = byCat; effLim = {};
@@ -2508,7 +2508,7 @@ h2 { font-size: 0.95rem; }
     var yr = view.slice(0, 4), scopeYear = $('ledgerScope').value === 'year';
     $('ledgerScope').options[0].textContent = monthName(view); $('ledgerScope').options[1].textContent = yr;
     var inScope = function (d) { return scopeYear ? (d.slice(0, 4) === yr && d <= todayStr) : d.slice(0, 7) === view; };
-    var ltxs = scopeYear ? state.tx.filter(function (t) { return inScope(t.date); }) : txs;
+    var ltxs = scopeYear ? state.tx.filter(function (t) { return inScope(t.date); }) : allTxs;
     var nPending = ltxs.filter(function (t) { return t.status === 'pending'; }).length;
     var xfersNow = state.transfers.filter(function (x) { return inScope(x.date); });
     $('fAll').textContent = 'All ' + (ltxs.length + xfersNow.length);
@@ -2892,7 +2892,7 @@ h2 { font-size: 0.95rem; }
       var cls = util >= 0.7 ? 'bad' : util >= 0.3 ? 'warn' : '';
       var when = new Date((a.updated || todayStr) + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       var pendN = state.tx.filter(function (t) { return t.acct === a.id && t.status === 'pending' && !t.bank; }).length;
-      var spentHere = state.tx.filter(function (t) { return t.acct === a.id && t.type === 'expense' && t.date.slice(0, 7) === view; }).reduce(function (s, t) { return s + t.amt; }, 0);
+      var spentHere = state.tx.filter(function (t) { return t.acct === a.id && t.type === 'expense' && !isIou(t) && t.date.slice(0, 7) === view; }).reduce(function (s, t) { return s + t.amt; }, 0);
       h += '<div class="acct" style="--ac:' + acctColor(a) + '"><div class="row"><span class="name">' + acctDot(a) + esc(a.name) + '<span class="kind">' + esc(a.type) + '</span></span><span class="num ' + (a.balance === 0 ? 'zero' : (card ? (a.balance > 0 ? 'neg' : 'pos') : (a.balance > 0 ? 'pos' : 'neg'))) + '">' + money.format(a.balance) + '</span></div>';
       if (card && a.limit > 0) h += '<div class="bar ' + cls + '"><b style="width:' + Math.min(100, util * 100).toFixed(1) + '%"></b></div><div class="dfoot"><span>' + Math.round(util * 100) + '% of the ' + money0.format(a.limit) + ' limit used</span><span class="num">' + money.format(Math.max(0, a.limit - a.balance)) + ' available</span></div>';
       var editing = editingAcct === a.id;
@@ -3257,7 +3257,7 @@ h2 { font-size: 0.95rem; }
     var out = [];
     for (var i = 5; i >= 0; i--) {
       var k = shift(view, -i), inc = 0, exp = 0;
-      state.tx.forEach(function (t) { if (t.date.slice(0, 7) !== k) return; if (t.type === 'income') inc += t.amt; else exp += t.amt; });
+      state.tx.forEach(function (t) { if (isIou(t)) return; if (t.date.slice(0, 7) !== k) return; if (t.type === 'income') inc += t.amt; else exp += t.amt; });
       out.push({ key: k, inc: inc, exp: exp, label: new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleDateString('en-US', { month: 'short' }), full: monthName(k) });
     }
     return out;
@@ -3284,7 +3284,7 @@ h2 { font-size: 0.95rem; }
     var inPer = function (d) { return per === 'y' ? d.slice(0, 4) === y : per === 'q' ? d.slice(0, 4) === y && Math.floor((+d.slice(5, 7) - 1) / 3) === q : d.slice(0, 7) === view; };
     Array.prototype.forEach.call($('cfPer').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.p === per); b.setAttribute('aria-pressed', b.dataset.p === per ? 'true' : 'false'); });
     $('cfWhen').textContent = per === 'y' ? y : per === 'q' ? 'Q' + (q + 1) + ' ' + y : new Date(+y, +view.slice(5, 7) - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-    state.tx.forEach(function (t) { if (!inPer(t.date)) return; if (t.type === 'income') inc += t.amt; else exp += t.amt; });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (!inPer(t.date)) return; if (t.type === 'income') inc += t.amt; else exp += t.amt; });
     var net = Math.round((inc - exp) * 100) / 100, rate = inc > 0 ? Math.round(net / inc * 1000) / 10 : 0;
     var tile = function (v, l, cls) { return '<div class="cft"><div class="v num ' + (cls || '') + '">' + v + '</div><div class="l">' + l + '</div></div>'; };
     el.innerHTML = tile(money0.format(inc), 'Income') + tile(money0.format(exp), 'Expenses') + tile(money0.format(net), 'Total savings', net < 0 ? 'neg' : '') + tile(rate + '%', 'Savings rate', rate < 0 ? 'neg' : '');
@@ -3438,7 +3438,7 @@ h2 { font-size: 0.95rem; }
   function calGridHtml(key) {
     var n = daysIn(key), first = (new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1).getDay() - state.settings.weekStart + 7) % 7;
     var items = calItems(key), h = '', spend = {}, smax = 0;
-    state.tx.forEach(function (t) { if (t.type === 'expense' && t.date.slice(0, 7) === key) { var dn = +t.date.slice(8, 10); spend[dn] = (spend[dn] || 0) + t.amt; if (spend[dn] > smax) smax = spend[dn]; } });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type === 'expense' && t.date.slice(0, 7) === key) { var dn = +t.date.slice(8, 10); spend[dn] = (spend[dn] || 0) + t.amt; if (spend[dn] > smax) smax = spend[dn]; } });
     ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].slice(state.settings.weekStart).concat(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].slice(0, state.settings.weekStart)).forEach(function (d) { h += '<div class="dow" role="columnheader">' + d + '</div>'; });
     for (var i = 0; i < first; i++) h += '<div class="day out"></div>';
     for (var d = 1; d <= n; d++) {
@@ -3576,7 +3576,7 @@ h2 { font-size: 0.95rem; }
   function monthKeys(back) { var a = [], d = new Date(+view.slice(0, 4), +view.slice(5, 7) - 1, 1); for (var i = back - 1; i >= 0; i--) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); a.push(x.getFullYear() + '-' + pad(x.getMonth() + 1)); } return a; }
   function renderSparks() {
     var keys = monthKeys(6), inc = {}, exp = {};
-    state.tx.forEach(function (t) { var k = t.date.slice(0, 7); if (t.type === 'income') inc[k] = (inc[k] || 0) + t.amt; else if (t.type === 'expense') exp[k] = (exp[k] || 0) + t.amt; });
+    state.tx.forEach(function (t) { if (isIou(t)) return; var k = t.date.slice(0, 7); if (t.type === 'income') inc[k] = (inc[k] || 0) + t.amt; else if (t.type === 'expense') exp[k] = (exp[k] || 0) + t.amt; });
     sparkDraw('spSpent', keys.map(function (k) { return exp[k] || 0; }));
     sparkDraw('spLeft', keys.map(function (k) { return (inc[k] || 0) - (exp[k] || 0); }));
     var nk = Object.keys(state.nw || {}).sort().slice(-12); sparkDraw('spNet', nk.map(function (k) { return state.nw[k]; }));
@@ -3806,7 +3806,7 @@ h2 { font-size: 0.95rem; }
   // recap
   function streakDays() {
     var lim = state.cats.reduce(function (t, c) { return t + (c.limit > 0 ? c.limit : 0); }, 0); if (!(lim > 0)) return 0;
-    var by = {}, first = null; state.tx.forEach(function (t) { if (first === null || t.date < first) first = t.date; if (t.type === 'expense') by[t.date] = (by[t.date] || 0) + t.amt; });
+    var by = {}, first = null; state.tx.forEach(function (t) { if (isIou(t)) return; if (first === null || t.date < first) first = t.date; if (t.type === 'expense') by[t.date] = (by[t.date] || 0) + t.amt; });
     if (first === null) return 0;
     var n = 0, d = new Date(); d.setHours(12, 0, 0, 0);
     for (var i = 0; i < 400; i++) {
@@ -3823,7 +3823,7 @@ h2 { font-size: 0.95rem; }
     if (view !== cm) { lbl.textContent = 'Safe to spend today'; amt.textContent = 'Not this month'; amt.className = 'big num'; amt.style.fontSize = '22px'; pill.hidden = true; sub.textContent = 'This only works for the current month. Go to ' + monthName(cm) + ' with the arrows at the top.'; pill.textContent = ''; return; }
     amt.style.fontSize = ''; pill.hidden = false;
     var dim = new Date(+cm.slice(0, 4), +cm.slice(5, 7), 0).getDate(), dl = dim - now.getDate() + 1, per = Math.round(lastLeft / Math.max(1, dl) * 100) / 100;
-    var spentToday = 0; state.tx.forEach(function (t) { if (t.type === 'expense' && t.date === todayStr) spentToday += t.amt; });
+    var spentToday = 0; state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type === 'expense' && t.date === todayStr) spentToday += t.amt; });
     var rem = Math.round((per - spentToday) * 100) / 100;
     amt.textContent = money.format(Math.max(0, rem)); amt.className = 'big num ' + (lastLeft < 0 ? 'neg' : (Math.max(0, rem) === 0 ? 'zero' : 'pos'));
     sub.textContent = lastLeft <= 0 ? 'Nothing is left this month, so any spending now goes over.' : money.format(lastLeft) + ' left over ' + dl + (dl === 1 ? ' day' : ' days') + ' is ' + money.format(per) + ' a day' + (spentToday > 0 ? '. You have spent ' + money.format(spentToday) + ' today.' : '.');
@@ -3837,7 +3837,7 @@ h2 { font-size: 0.95rem; }
       state.bills.forEach(function (b) { if (!nb && Math.min(b.day, daysIn(mk)) === d.getDate() && !isPaid(b, mk)) nb = { b: b, i: i, d: d }; });
     }
     var sums = {}, tot = 0;
-    state.tx.forEach(function (t) { if (t.type === 'expense' && t.date.slice(0, 7) === view) { var ci = catIndex(t.cat), k = ci > -1 ? state.cats[ci].name : 'Uncategorized'; sums[k] = (sums[k] || 0) + t.amt; tot += t.amt; } });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type === 'expense' && t.date.slice(0, 7) === view) { var ci = catIndex(t.cat), k = ci > -1 ? state.cats[ci].name : 'Uncategorized'; sums[k] = (sums[k] || 0) + t.amt; tot += t.amt; } });
     var top = Object.keys(sums).sort(function (a, b) { return sums[b] - sums[a]; })[0];
     var card = function (lab, big, sub, cls) { return '<div class="dcard"><span class="label">' + lab + '</span><span class="big num ' + (cls || '') + '">' + big + '</span><small>' + sub + '</small></div>'; };
     el.innerHTML = card('Safe to spend today', $('safeAmt').textContent, $('safePill').hidden ? 'Current month only' : $('safePill').textContent, $('safeAmt').className.replace('big num', '').trim()) +
@@ -3919,7 +3919,7 @@ h2 { font-size: 0.95rem; }
     var el = $('whoOut'); if (!el) return;
     if (!state.people.length) { el.innerHTML = '<p class="label">Add names in Settings, then pick who spent each entry.</p>'; $('whoSub').textContent = ''; return; }
     var tot = {}, all = 0;
-    state.tx.forEach(function (t) { if (t.type !== 'expense' || t.date.slice(0, 7) !== view) return; var k = t.by || ''; tot[k] = (tot[k] || 0) + t.amt; all += t.amt; });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type !== 'expense' || t.date.slice(0, 7) !== view) return; var k = t.by || ''; tot[k] = (tot[k] || 0) + t.amt; all += t.amt; });
     var keys = state.people.slice(); if (tot['']) keys.push('');
     $('whoSub').textContent = monthName(view) + ' ' + money.format(all);
     el.innerHTML = keys.map(function (k) { var v = tot[k] || 0, pc = all > 0 ? Math.round(v / all * 100) : 0; return '<div class="dbrow" style="display:block"><div style="display:flex;justify-content:space-between"><span>' + (k ? esc(k) : 'Nobody') + '</span><b class="num">' + money.format(v) + '</b></div><div class="whobar" style="width:' + pc + '%"></div></div>'; }).join('');
@@ -3951,7 +3951,7 @@ h2 { font-size: 0.95rem; }
   function renderAssign() {
     var el = $('assignBar'); if (!el) return;
     var inc = 0, al = 0;
-    state.tx.forEach(function (t) { if (t.type === 'income' && t.date.slice(0, 7) === view) inc += t.amt; });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type === 'income' && t.date.slice(0, 7) === view) inc += t.amt; });
     state.allocs.forEach(function (a) { if (a.date.slice(0, 7) === view) al += a.amt; });
     var left = Math.round((inc - al) * 100) / 100, cls = '', html;
     if (inc <= 0) html = '<span>Log this month’s income to start giving every dollar a job.</span>';
@@ -3968,7 +3968,7 @@ h2 { font-size: 0.95rem; }
   function buildReport(scope) {
     var yr = view.slice(0, 4), yearly = scope === 'year';
     var inScope = function (d) { return yearly ? d.slice(0, 4) === yr : d.slice(0, 7) === view; };
-    var txs = state.tx.filter(function (t) { return inScope(t.date); }), inc = 0, sp = 0, byCat = {}, byWho = {};
+    var txs = state.tx.filter(function (t) { return inScope(t.date) && !isIou(t); }), inc = 0, sp = 0, byCat = {}, byWho = {};
     txs.forEach(function (t) { if (t.type === 'income') inc += t.amt; else { sp += t.amt; byCat[t.cat] = (byCat[t.cat] || 0) + t.amt; if (t.by) byWho[t.by] = (byWho[t.by] || 0) + t.amt; } });
     var m = function (v) { return money.format(v); }, row = function (a) { return '<tr>' + a.map(function (c, i) { return '<td' + (i ? ' class="r"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; };
     var title = (yearly ? yr + ' report' : monthName(view) + ' report');
@@ -4018,7 +4018,7 @@ h2 { font-size: 0.95rem; }
     var pan = document.querySelector('.panel[data-pid="d-check"]'); if (!pan) return;
     var cur = todayStr.slice(0, 7), day = +todayStr.slice(8, 10);
     pan.hidden = !(view === cur && day <= 14); if (pan.hidden) return;
-    var inc = 0, al = 0; state.tx.forEach(function (t) { if (t.type === 'income' && t.date.slice(0, 7) === view) inc += t.amt; }); state.allocs.forEach(function (a) { if (a.date.slice(0, 7) === view) al += a.amt; });
+    var inc = 0, al = 0; state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type === 'income' && t.date.slice(0, 7) === view) inc += t.amt; }); state.allocs.forEach(function (a) { if (a.date.slice(0, 7) === view) al += a.amt; });
     state.settings.check = state.settings.check || {}; var mc = state.settings.check[view] || {};
     var items = [['inc', 'Log this month’s income', inc > 0, true], ['asg', 'Give every dollar a job', inc > 0 && inc - al <= 0.004, true], ['review', 'Look over this month’s bills', !!mc.review, false], ['goals', 'Check your savings goals', !!mc.goals, false]];
     var done = items.filter(function (i) { return i[2]; }).length;
@@ -4149,7 +4149,7 @@ h2 { font-size: 0.95rem; }
   // price changes
   function priceChanges() {
     var g = {}, out = [];
-    state.tx.forEach(function (t) { if (t.type !== 'expense' || t.amt <= 0 || t.date > todayStr) return; var k = t.billId || t.recId; if (!k) return; (g[k] = g[k] || []).push(t); });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type !== 'expense' || t.amt <= 0 || t.date > todayStr) return; var k = t.billId || t.recId; if (!k) return; (g[k] = g[k] || []).push(t); });
     Object.keys(g).forEach(function (k) {
       var a = g[k].sort(function (x, y) { return x.date < y.date ? -1 : 1; }); if (a.length < 2) return;
       var l = a[a.length - 1], p = a[a.length - 2];
@@ -4944,7 +4944,9 @@ h2 { font-size: 0.95rem; }
     });
   })();
   // ---- advice from past income and expenses ----
-  function isAdj(t) { return !!t.adj || /^(cash|reconcile) adjustment$/i.test(String(t.desc || '')); }
+  // money borrowed from or paid back to someone (IOU entries) moves balances but is not income or spending
+  function isIou(t) { return !!(t.iouId || (t.tags && t.tags.indexOf('iou') > -1)); }
+  function isAdj(t) { return !!t.adj || isIou(t) || /^(cash|reconcile) adjustment$/i.test(String(t.desc || '')); }
   function advMonths() {
     var by = {}; state.tx.forEach(function (t) {
       if (t.status === 'pending' || !t.date || (t.type !== 'income' && t.type !== 'expense') || isAdj(t)) return;
@@ -5369,7 +5371,7 @@ h2 { font-size: 0.95rem; }
   function renderStreakCal() {
     var el = $('skGrid'); if (!el) return;
     var lim = state.cats.reduce(function (t, c) { return t + (c.limit > 0 ? c.limit : 0); }, 0), by = {}, first = null;
-    state.tx.forEach(function (t) { if (first === null || t.date < first) first = t.date; if (t.type === 'expense') by[t.date] = (by[t.date] || 0) + t.amt; });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (first === null || t.date < first) first = t.date; if (t.type === 'expense') by[t.date] = (by[t.date] || 0) + t.amt; });
     var end = new Date(todayStr + 'T12:00:00'), start = new Date(end.getFullYear() - 1, end.getMonth(), end.getDate() + 1, 12);
     start.setDate(start.getDate() - start.getDay());
     var h = '', under = 0, over = 0, cur = 0, d = new Date(start);
@@ -5393,7 +5395,7 @@ h2 { font-size: 0.95rem; }
     var lm = new Date(mon); lm.setDate(lm.getDate() - 7); var pm = new Date(lm); pm.setDate(pm.getDate() - 7);
     var a0 = ymd(lm), a1 = ymd(new Date(mon.getTime() - 864e5)), b0 = ymd(pm), b1 = ymd(new Date(lm.getTime() - 864e5));
     var last = 0, prev = 0, cats = {};
-    state.tx.forEach(function (t) { if (t.type !== 'expense') return; if (t.date >= a0 && t.date <= a1) { last += t.amt; var i = catIndex(t.cat), k = i > -1 ? state.cats[i].name : 'Uncategorized'; cats[k] = (cats[k] || 0) + t.amt; } else if (t.date >= b0 && t.date <= b1) prev += t.amt; });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type !== 'expense') return; if (t.date >= a0 && t.date <= a1) { last += t.amt; var i = catIndex(t.cat), k = i > -1 ? state.cats[i].name : 'Uncategorized'; cats[k] = (cats[k] || 0) + t.amt; } else if (t.date >= b0 && t.date <= b1) prev += t.amt; });
     if (!last && !prev) { c.hidden = true; return; }
     var topK = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0];
     var due = [], sun = new Date(mon); sun.setDate(sun.getDate() + 6), dueTot = 0;
@@ -5432,7 +5434,7 @@ h2 { font-size: 0.95rem; }
     if (!pamt && state.payLog.length) pamt = state.payLog.slice(0, 3).reduce(function (s, p) { return s + p.amt; }, 0) / Math.min(3, state.payLog.length);
     if (pp && pamt > 0) { var nx = new Date(pp.next), g = 0; while (g++ < 12) { var di = dayIdx(ymd(nx)); if (di > N) break; if (di >= 0) ev[di] += pamt; nx = payStep(nx); } }
     var c28 = ymd(new Date(base.getTime() - 28 * 864e5)), spend = 0;
-    state.tx.forEach(function (t) { if (t.type === 'expense' && t.date >= c28 && t.date <= todayStr && !t.billId && !t.recId && isChk(t.acct)) spend += t.amt; });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type === 'expense' && t.date >= c28 && t.date <= todayStr && !t.billId && !t.recId && isChk(t.acct)) spend += t.amt; });
     var daily = spend / 28, bal = start, pts = [start], lowV = start, lowD = 0, below = -1;
     for (var k = 1; k <= N; k++) { bal += ev[k] - daily; if (k === 1) bal += ev[0]; pts.push(bal); if (bal < lowV) { lowV = bal; lowD = k; } if (below < 0 && bal < minB) below = k; }
     pts[0] = start + ev[0];
@@ -5454,7 +5456,7 @@ h2 { font-size: 0.95rem; }
     var past = view < cm, endNear = view === cm && now.getDate() >= dim - 2;
     if (!past && !endNear) { c.hidden = true; return; }
     var inc = 0, sp = 0, cat = {}, n = 0;
-    state.tx.forEach(function (t) { if (t.date.slice(0, 7) !== view) return; n++; if (t.type === 'income') inc += t.amt; else if (t.type === 'expense') { sp += t.amt; cat[t.cat] = (cat[t.cat] || 0) + t.amt; } });
+    state.tx.forEach(function (t) { if (isIou(t)) return; if (t.date.slice(0, 7) !== view) return; n++; if (t.type === 'income') inc += t.amt; else if (t.type === 'expense') { sp += t.amt; cat[t.cat] = (cat[t.cat] || 0) + t.amt; } });
     if (!n) { c.hidden = true; return; }
     var rows = [];
     state.cats.forEach(function (k) { var l = effLim[k.id] != null ? effLim[k.id] : k.limit; if (!(l > 0)) return; var v = cat[k.id] || 0; rows.push({ name: k.name, v: v, l: l, r: v / l }); });
@@ -5998,9 +6000,9 @@ h2 { font-size: 0.95rem; }
   var editingCat = null, editingGoal = null, editingDebt = null, editingXfer = null;
   // ---- envelope table (like the Aspire budget sheet) ----
   // cash and savings: every balance, positive or negative, but no cards, loans or investments. posOnly: only the positive ones (Available to budget)
-  function cashTotal(posOnly) {
+  function cashTotal(posOnly, noSavings) {
     var debtAcct = {}, t = 0; state.debts.forEach(function (d) { if (d.acct) debtAcct[d.acct] = 1; });
-    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment' || (posOnly && !(a.balance > 0))) return; t += a.balance; });
+    state.accounts.forEach(function (a) { if (a.type === 'Credit card' || debtAcct[a.id] || a.type === 'Investment' || (noSavings && a.type === 'Savings') || (posOnly && !(a.balance > 0))) return; t += a.balance; });
     return Math.round(t * 100) / 100;
   }
   function envTouch(d) { var k = (d || '').slice(0, 7); if (k && k < envFrom()) { state.settings.envFrom = k; toast('Now counting from ' + monthName(k) + '.'); } }
@@ -6021,10 +6023,10 @@ h2 { font-size: 0.95rem; }
       if (!t.acct && t.status !== 'pending') noAcct++;
     });
     [cum, bud, act, all].forEach(function (o) { Object.keys(o).forEach(function (k) { o[k] = Math.round(o[k] * 100) / 100 + 0; }); });
-    cash = cashTotal();
+    cash = cashTotal(false, true);
     var held = 0, heldPos = 0; state.cats.forEach(function (c) { held += all[c.id]; heldPos += Math.max(0, all[c.id]); });
     var money = Math.round(cash * 100) / 100;
-    var pos = cashTotal(true);
+    var pos = cashTotal(true, true);
     return { cum: cum, bud: bud, act: act, money: money, pos: pos, held: Math.round(held * 100) / 100, atb: Math.round((pos - given) * 100) / 100, over: Math.round((given - pos) * 100) / 100, noCat: noCat, noAcct: noAcct };
   }
   function ev(v) { return '<span class="' + (v < -0.004 ? 'neg' : (v > 0.004 ? 'pos' : '')) + '">' + money.format(v) + '</span>'; }
@@ -6035,7 +6037,7 @@ h2 { font-size: 0.95rem; }
     if (neg) issues.push(neg + (neg === 1 ? ' category is' : ' categories are') + ' overspent.');
     if (E.noCat) issues.push(E.noCat + (E.noCat === 1 ? ' expense has' : ' expenses have') + ' no category.');
     if (E.noAcct) issues.push(E.noAcct + (E.noAcct === 1 ? ' entry has' : ' entries have') + ' no account.');
-    h += '<div class="ctop"><div><div class="label">Cash and savings</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
+    h += '<div class="ctop"><div><div class="label">Cash in checking</div><div class="v num">' + money.format(E.money) + '</div></div><div><div class="label">In categories</div><div class="v num">' + ev(E.held) + '</div></div><div><div class="label">Available to budget</div><div class="v num">' + ev(E.atb) + '</div></div></div>';
     h += '<div class="ccheck ' + (issues.length ? 'bad' : 'ok') + '" role="status"><b>' + (issues.length ? 'Needs attention' : 'Everything adds up') + '</b>' + (issues.length ? '<ul>' + issues.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : ' Your accounts match what is in your categories.') + '</div>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button type="button" class="chip" id="tbFund">Allocate money</button><label class="smallnote" style="display:flex;gap:6px;align-items:center;margin:0">Count from <input type="month" id="tbFrom" value="' + envFrom() + '" aria-label="Count from month"></label></div>';
     $('catTop').innerHTML = h;
@@ -6131,7 +6133,7 @@ h2 { font-size: 0.95rem; }
     save(); render(); closeAlloc(); toast('Allocated ' + money.format(r.tot) + ' to ' + n + (n === 1 ? ' category' : ' categories'));
   });
   $('catAlloc').addEventListener('click', function () {
-    var inc = 0, al = 0; state.tx.forEach(function (t) { if (t.type === 'income' && t.date.slice(0, 7) === view && !t.adj) inc += t.amt; });
+    var inc = 0, al = 0; state.tx.forEach(function (t) { if (t.type === 'income' && t.date.slice(0, 7) === view && !t.adj && !isIou(t)) inc += t.amt; });
     state.allocs.forEach(function (a) { if (a.date.slice(0, 7) === view) al += a.amt; });
     openAlloc(Math.max(0, envState(view).atb), view === todayStr.slice(0, 7) ? todayStr : view + '-01', true, '');
   });
@@ -6500,7 +6502,7 @@ h2 { font-size: 0.95rem; }
 
   // ---- month compare and trends ----
   function monthShift(key, n) { var d = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
-  function catSpend(key) { var o = {}, tot = 0, inc = 0; state.tx.forEach(function (t) { if (t.date.slice(0, 7) !== key) return; if (t.type === 'income') inc += t.amt; else { o[t.cat] = (o[t.cat] || 0) + t.amt; tot += t.amt; } }); o._tot = tot; o._inc = inc; return o; }
+  function catSpend(key) { var o = {}, tot = 0, inc = 0; state.tx.forEach(function (t) { if (isIou(t)) return; if (t.date.slice(0, 7) !== key) return; if (t.type === 'income') inc += t.amt; else { o[t.cat] = (o[t.cat] || 0) + t.amt; tot += t.amt; } }); o._tot = tot; o._inc = inc; return o; }
   function shortMonth(key) { return new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, 1).toLocaleDateString('en-US', { month: 'short' }); }
   function renderCompare() {
     if (!$('cmpOut')) return;
@@ -6649,7 +6651,7 @@ h2 { font-size: 0.95rem; }
     $('sumYear').textContent = sumYear;
     var inc = 0, exp = 0, mi = {}, me = {}, byCat = {}, big = null, nTx = 0;
     state.tx.forEach(function (t) {
-      if (t.date.slice(0, 4) !== String(sumYear)) return; var m = t.date.slice(5, 7);
+      if (isIou(t) || t.date.slice(0, 4) !== String(sumYear)) return; var m = t.date.slice(5, 7);
       if (t.type === 'income') { inc += t.amt; mi[m] = (mi[m] || 0) + t.amt; }
       else { exp += t.amt; me[m] = (me[m] || 0) + t.amt; byCat[t.cat] = (byCat[t.cat] || 0) + t.amt; nTx++; if (!big || t.amt > big.amt) big = t; }
     });
@@ -6771,7 +6773,7 @@ h2 { font-size: 0.95rem; }
     var n = daysIn(view), ws = +state.settings.weekStart || 0, first = (new Date(+view.slice(0, 4), +view.slice(5, 7) - 1, 1).getDay() - ws + 7) % 7;
     var wk = [], mn = new Date(+view.slice(0, 4), +view.slice(5, 7) - 1, 1).toLocaleDateString('en-US', { month: 'short' });
     for (var d = 1; d <= n; d++) { var wi = Math.floor((d - 1 + first) / 7); wk[wi] = wk[wi] || { from: d, to: d, amt: 0 }; wk[wi].to = d; }
-    var spent = 0; state.tx.forEach(function (t) { if (t.type !== 'expense' || t.date.slice(0, 7) !== view) return; var wi = Math.floor((+t.date.slice(8, 10) - 1 + first) / 7); wk[wi].amt += t.amt; spent += t.amt; });
+    var spent = 0; state.tx.forEach(function (t) { if (isIou(t)) return; if (t.type !== 'expense' || t.date.slice(0, 7) !== view) return; var wi = Math.floor((+t.date.slice(8, 10) - 1 + first) / 7); wk[wi].amt += t.amt; spent += t.amt; });
     $('wkLbl').textContent = monthName(view);
     if (!spent) { el.innerHTML = '<div class="empty">No spending in ' + monthName(view) + ' yet.</div>'; return; }
     var mx = Math.max.apply(null, wk.map(function (w) { return w.amt; })), cur = view === todayStr.slice(0, 7) ? +todayStr.slice(8, 10) : 99;
@@ -8210,7 +8212,7 @@ h2 { font-size: 0.95rem; }
   function shSnapshot() {
     var o = shOpts(), mk = todayStr.slice(0, 7), inc = 0, spent = 0, card = 0, byCat = {};
     state.tx.forEach(function (t) {
-      if (t.date.slice(0, 7) !== mk) return;
+      if (isIou(t) || t.date.slice(0, 7) !== mk) return;
       if (t.type === 'income') inc += t.amt;
       else { spent += t.amt; byCat[t.cat] = (byCat[t.cat] || 0) + t.amt; var pa = t.acct ? accById(t.acct) : null; if (pa && pa.type === 'Credit card') card += t.amt; }
     });
