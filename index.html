@@ -6737,7 +6737,7 @@ h2 { font-size: 0.95rem; }
     if (!who) err = 'Enter a name.'; else if (!(amt > 0)) err = 'Enter an amount above zero.';
     $('iouErr').textContent = err; if (err) return;
     var nq = { id: uid(), who: who, amt: Math.round(amt * 100) / 100, dir: $('iDir').value, note: $('iNote').value.trim(), date: todayStr, settled: false };
-    var same = state.ious.filter(function (x) { return !x.settled && !x.txId && x.dir === nq.dir && x.who.trim().toLowerCase() === who.toLowerCase(); })[0];
+    var same = $('iAcct').value ? null : state.ious.filter(function (x) { return !x.settled && !x.txId && x.dir === nq.dir && x.who.trim().toLowerCase() === who.toLowerCase(); })[0];
     if (same) {
       same.amt = Math.round((same.amt + nq.amt) * 100) / 100; if (same.orig) same.orig = Math.round((same.orig + nq.amt) * 100) / 100;
       if (nq.note && same.note.indexOf(nq.note) < 0) same.note = same.note ? same.note + '; ' + nq.note : nq.note;
