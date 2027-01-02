@@ -1235,6 +1235,7 @@ h2 { font-size: 0.95rem; }
 :root[data-accent="slate"] { --accent: #475569; --accent-ink: #fff; }
 @media (prefers-color-scheme: dark) { :root[data-accent="slate"]:not([data-theme="light"]) { --accent: #94a3b8; --accent-ink: #0b1220; } }
 :root[data-accent="slate"][data-theme="dark"] { --accent: #94a3b8; --accent-ink: #0b1220; }
+.pendtag{color:var(--warn,#b45309);font-weight:600}
 </style>
 
 <canvas id="confetti" aria-hidden="true"></canvas><div id="ptr" role="status">Pull to refresh</div>
@@ -2232,6 +2233,14 @@ h2 { font-size: 0.95rem; }
       });
       st.pendFix = 1;
     }
+    // pending entries now take money from their account right away: apply the ones saved before this change, once
+    if (!st.pendOn) {
+      (st.tx || []).forEach(function (t) {
+        if (t.status !== 'pending' || t.bank || t.ad || !t.acct) return;
+        var a0 = (st.accounts || []).filter(function (x) { return x.id === t.acct; })[0]; if (a0) t.ad = applyDelta(a0, txDelta(a0, t.type, t.amt));
+      });
+      st.pendOn = 1;
+    }
     if (!st.profiles || typeof st.profiles !== 'object') st.profiles = { main: { name: 'Main' } };
     if (!st.profileId || !st.profiles[st.profileId]) st.profileId = Object.keys(st.profiles)[0];
     if (typeof st.waitSaved !== 'number') st.waitSaved = 0;
@@ -2648,7 +2657,7 @@ h2 { font-size: 0.95rem; }
   }
   function applyTx(t) {
     t.ad = 0;
-    if (t.bank || t.status === 'pending') return;
+    if (t.bank) return;
     var a = t.acct ? accById(t.acct) : null;
     if (a) t.ad = applyDelta(a, txDelta(a, t.type, t.amt));
   }
@@ -2876,6 +2885,7 @@ h2 { font-size: 0.95rem; }
       var card = a.type === 'Credit card', util = card && a.limit > 0 ? a.balance / a.limit : 0;
       var cls = util >= 0.7 ? 'bad' : util >= 0.3 ? 'warn' : '';
       var when = new Date((a.updated || todayStr) + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      var pendN = state.tx.filter(function (t) { return t.acct === a.id && t.status === 'pending' && !t.bank; }).length;
       var spentHere = state.tx.filter(function (t) { return t.acct === a.id && t.type === 'expense' && t.date.slice(0, 7) === view; }).reduce(function (s, t) { return s + t.amt; }, 0);
       h += '<div class="acct" style="--ac:' + acctColor(a) + '"><div class="row"><span class="name">' + acctDot(a) + esc(a.name) + '<span class="kind">' + esc(a.type) + '</span></span><span class="num ' + (a.balance === 0 ? 'zero' : (card ? (a.balance > 0 ? 'neg' : 'pos') : (a.balance > 0 ? 'pos' : 'neg'))) + '">' + money.format(a.balance) + '</span></div>';
       if (card && a.limit > 0) h += '<div class="bar ' + cls + '"><b style="width:' + Math.min(100, util * 100).toFixed(1) + '%"></b></div><div class="dfoot"><span>' + Math.round(util * 100) + '% of the ' + money0.format(a.limit) + ' limit used</span><span class="num">' + money.format(Math.max(0, a.limit - a.balance)) + ' available</span></div>';
@@ -2889,7 +2899,7 @@ h2 { font-size: 0.95rem; }
         h += '<form class="recform" data-id="' + a.id + '" novalidate><label for="rb-' + a.id + '">' + (card ? 'Amount owed your bank shows' : 'Balance your bank shows') + ' (<span class="cursym">$</span>)</label><input class="num rbank" id="rb-' + a.id + '" type="number" step="0.01" inputmode="decimal" placeholder="' + a.balance + '"><div class="smallnote rdiff" aria-live="polite" style="margin-top:6px"></div>' +
           '<div class="acts"><button class="primary small recfix" data-log="0" type="button">Match balance</button><button class="chip recfix" data-log="1" type="button">Match and log an entry</button><button class="linkbtn reccancel" type="button">Cancel</button></div></form>';
       }
-      h += '<div class="dfoot" style="margin-top:8px"><span>Updated ' + when + (a.rec ? ' · reconciled ' + new Date(a.rec + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') + (spentHere ? ' · ' + money.format(spentHere) + ' spent in ' + monthName(view) : '') + (state.debts.some(function (d) { return d.acct === a.id; }) ? ' · also in Loans and debts' : '') + '</span><span class="acts">' + (editing ? '' : '<button class="linkbtn recacct" data-id="' + a.id + '" type="button">Reconcile</button><button class="linkbtn editacct" data-id="' + a.id + '" type="button">Edit</button>') + '<button class="linkbtn delacc" data-id="' + a.id + '" type="button">Remove</button></span></div></div>';
+      h += '<div class="dfoot" style="margin-top:8px"><span>Updated ' + when + (a.rec ? ' · reconciled ' + new Date(a.rec + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') + (pendN ? ' · <strong class="pendtag">' + pendN + ' pending</strong>' : '') + (spentHere ? ' · ' + money.format(spentHere) + ' spent in ' + monthName(view) : '') + (state.debts.some(function (d) { return d.acct === a.id; }) ? ' · also in Loans and debts' : '') + '</span><span class="acts">' + (editing ? '' : '<button class="linkbtn recacct" data-id="' + a.id + '" type="button">Reconcile</button><button class="linkbtn editacct" data-id="' + a.id + '" type="button">Edit</button>') + '<button class="linkbtn delacc" data-id="' + a.id + '" type="button">Remove</button></span></div></div>';
     });
     $('accounts').innerHTML = h || '<div class="empty">No accounts yet. Add a checking account, savings or card below.</div>';
     renderTransfers();
